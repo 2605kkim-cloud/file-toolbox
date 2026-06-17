@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF 合并 · 文件工具箱</title>
+<meta name="description" content="把多个 PDF 合并为一个文件，可调整顺序。纯浏览器本地运行，不上传。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">PDF 合并</h1>
+      <p><span data-i18n="subtitle">多个 PDF 合并为一个</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="work">
+    <aside class="panel settings">
+      <h3 data-i18n="settings">转换设置</h3>
+      <div class="dropzone" id="dropzone">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+        <h4 data-i18n="@dropHere">拖拽文件到这里</h4>
+        <p data-i18n="@orClick">或点击选择文件</p>
+        <button class="btn" data-choose data-i18n="@choose">选择文件</button>
+        <div class="formats"><span>PDF</span></div>
+      </div>
+      <p class="fi-meta" style="margin-top:12px" data-i18n="hint">合并顺序 = 列表顺序，可用 ↑↓ 调整</p>
+      <div class="action-row">
+        <button class="btn primary" id="run" disabled data-i18n="mergeBtn">合并并下载</button>
+        <button class="btn ghost" id="reset" data-i18n="@reset">重置</button>
+      </div>
+    </aside>
+
+    <section class="panel results">
+      <div class="filelist-header">
+        <h3 data-i18n="@fileList">文件列表 <span class="count" id="cnt">0</span></h3>
+      </div>
+      <ul class="filelist" id="list"></ul>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">多个 PDF 合并为一个</li>
+        <li data-i18n="f2">可用 ↑↓ 调整合并顺序</li>
+        <li data-i18n="f3">完全本地处理</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把多份资料合并归档</li>
+        <li data-i18n="s2">合并扫描件、发票</li>
+        <li data-i18n="s3">整理章节为单一 PDF</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">选择多个 PDF</li>
+        <li data-i18n="o2">用 ↑↓ 调整顺序</li>
+        <li data-i18n="o3">点击合并并下载</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">加密的 PDF 需先解锁才能合并。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "PDF 合并", subtitle: "多个 PDF 合并为一个", settings: "转换设置", mergeBtn: "合并并下载", hint: "合并顺序 = 列表顺序，可用 ↑↓ 调整",
+    f1: "多个 PDF 合并为一个", f2: "可用 ↑↓ 调整合并顺序", f3: "完全本地处理",
+    s1: "把多份资料合并归档", s2: "合并扫描件、发票", s3: "整理章节为单一 PDF",
+    o1: "选择多个 PDF", o2: "用 ↑↓ 调整顺序", o3: "点击合并并下载",
+    note1: "加密的 PDF 需先解锁才能合并。所有处理在浏览器本地完成。",
+    onlyPdf: "请选择 PDF 文件", need2: "请至少选择 2 个 PDF", merging: "正在合并…" },
+  en: { title: "Merge PDF", subtitle: "Combine PDFs into one", settings: "Settings", mergeBtn: "Merge & download", hint: "Merge order = list order; use ↑↓ to reorder",
+    f1: "Combine multiple PDFs into one", f2: "Reorder with ↑↓", f3: "Fully local",
+    s1: "Combine and archive documents", s2: "Merge scans, invoices", s3: "Assemble chapters into one PDF",
+    o1: "Choose multiple PDFs", o2: "Reorder with ↑↓", o3: "Click Merge & download",
+    note1: "Encrypted PDFs must be unlocked first. Everything runs locally.",
+    onlyPdf: "Please choose PDF files", need2: "Please choose at least 2 PDFs", merging: "Merging…" },
+});
+
+const dropzone = document.getElementById("dropzone");
+const input = Object.assign(document.createElement("input"), { type: "file", accept: ".pdf,application/pdf", multiple: true, hidden: true });
+document.body.appendChild(input);
+const listEl = document.getElementById("list");
+const cntEl = document.getElementById("cnt");
+let files = [];
+
+function render() {
+  cntEl.textContent = files.length;
+  document.getElementById("run").disabled = files.length < 2;
+  if (!files.length) {
+    listEl.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><p>${FT.t("@emptyTitle")}</p><p class="sub">${FT.t("@emptySub")}</p></div>`;
+    return;
+  }
+  listEl.innerHTML = "";
+  files.forEach((f, i) => {
+    const li = document.createElement("li");
+    li.className = "file-item";
+    li.innerHTML = `<div class="fi-icon">${i + 1}</div>
+      <div class="fi-main"><div class="fi-name">${FT.escapeHtml(f.name)}</div><div class="fi-meta">${FT.fmtSize(f.size)}</div></div>
+      <div class="fi-actions"></div>`;
+    const act = li.querySelector(".fi-actions");
+    const up = btn("↑", () => { if (i > 0) { [files[i - 1], files[i]] = [files[i], files[i - 1]]; render(); } });
+    const dn = btn("↓", () => { if (i < files.length - 1) { [files[i + 1], files[i]] = [files[i], files[i + 1]]; render(); } });
+    const rm = document.createElement("button"); rm.className = "fi-remove"; rm.textContent = "✕"; rm.onclick = () => { files.splice(i, 1); render(); };
+    act.append(up, dn, rm);
+    listEl.appendChild(li);
+  });
+}
+function btn(txt, fn) { const b = document.createElement("button"); b.className = "btn small"; b.textContent = txt; b.onclick = fn; return b; }
+function addFiles(fs) {
+  const pdfs = fs.filter((f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+  if (!pdfs.length) return FT.showToast(FT.t("onlyPdf"), "error");
+  files = files.concat(pdfs); render();
+}
+FT.setupDropzone({ zone: dropzone, input, onFiles: addFiles });
+document.getElementById("reset").addEventListener("click", () => { files = []; render(); });
+document.addEventListener("ft:langchange", render);
+
+document.getElementById("run").addEventListener("click", async () => {
+  if (files.length < 2) return FT.showToast(FT.t("need2"), "error");
+  FT.showToast(FT.t("merging"));
+  try {
+    const merged = await PDFLib.PDFDocument.create();
+    for (const f of files) {
+      const src = await PDFLib.PDFDocument.load(await FT.readAsArrayBuffer(f), { ignoreEncryption: false });
+      const pages = await merged.copyPages(src, src.getPageIndices());
+      pages.forEach((p) => merged.addPage(p));
+    }
+    const bytes = await merged.save();
+    FT.downloadBlob(new Blob([bytes], { type: "application/pdf" }), "merged.pdf");
+    FT.showToast(FT.t("@allDone"), "success");
+  } catch (e) { FT.showToast(FT.t("@failed") + ": " + (e.message || e), "error"); }
+});
+render();
+</script>
+</body>
+</html>

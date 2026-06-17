@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF 解锁 · 文件工具箱</title>
+<meta name="description" content="去除 PDF 的打开密码与编辑/打印限制（需提供密码）。纯浏览器本地处理，文件不上传。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">PDF 解锁</h1>
+      <p><span data-i18n="subtitle">去除密码与限制</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="work">
+    <aside class="panel settings">
+      <h3 data-i18n="settings">转换设置</h3>
+      <div class="dropzone" id="dropzone">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-1.5"/></svg></div>
+        <h4 data-i18n="@dropHere">拖拽文件到这里</h4>
+        <p data-i18n="@orClick">或点击选择文件</p>
+        <button class="btn" data-choose data-i18n="@choose">选择文件</button>
+        <div class="formats"><span>PDF</span></div>
+      </div>
+      <label class="field" data-i18n="pwd">PDF 密码（如有）</label>
+      <input type="password" id="pwd" autocomplete="off" data-i18n-ph="pwdPh">
+      <div class="action-row">
+        <button class="btn primary" id="run" disabled data-i18n="@start">开始解锁</button>
+        <button class="btn ghost" id="reset" data-i18n="@reset">重置</button>
+      </div>
+    </aside>
+
+    <section class="panel results">
+      <div class="filelist-header">
+        <h3 data-i18n="@fileList">文件列表 <span class="count" id="cnt">0</span></h3>
+        <button class="btn small" id="dlAll" disabled data-i18n="@downloadAll">打包下载 ZIP</button>
+      </div>
+      <ul class="filelist" id="list"></ul>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">去除打开密码</li>
+        <li data-i18n="f2">去除复制/打印限制</li>
+        <li data-i18n="f3">基于 qpdf，完全本地</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">解锁自己有权限的 PDF</li>
+        <li data-i18n="s2">去除限制以便编辑/打印</li>
+        <li data-i18n="s3">合并前先解锁</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">选择或拖入 PDF</li>
+        <li data-i18n="o2">如有打开密码请填写</li>
+        <li data-i18n="o3">点击开始解锁并下载</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">请仅解锁你拥有合法权限的文件。需要正确密码才能解锁带打开密码的 PDF。首次使用会下载引擎（约数 MB）。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script src="../assets/qpdf.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "PDF 解锁", subtitle: "去除密码与限制", settings: "转换设置", pwd: "PDF 密码（如有）", pwdPh: "无密码可留空",
+    f1: "去除打开密码", f2: "去除复制/打印限制", f3: "基于 qpdf，完全本地",
+    s1: "解锁自己有权限的 PDF", s2: "去除限制以便编辑/打印", s3: "合并前先解锁",
+    o1: "选择或拖入 PDF", o2: "如有打开密码请填写", o3: "点击开始解锁并下载",
+    note1: "请仅解锁你拥有合法权限的文件。需要正确密码才能解锁带打开密码的 PDF。首次使用会下载引擎（约数 MB）。所有处理在浏览器本地完成。",
+    onlyPdf: "请选择 PDF 文件", loading: "正在加载引擎…", unlocking: "正在解锁…" },
+  en: { title: "Unlock PDF", subtitle: "Remove password & restrictions", settings: "Settings", pwd: "PDF password (if any)", pwdPh: "Leave blank if none",
+    f1: "Remove the open password", f2: "Remove copy/print restrictions", f3: "Powered by qpdf, fully local",
+    s1: "Unlock PDFs you're authorized to", s2: "Remove restrictions to edit/print", s3: "Unlock before merging",
+    o1: "Choose or drop PDFs", o2: "Enter the open password if any", o3: "Click Unlock and download",
+    note1: "Only unlock files you are legally authorized to. A correct password is required for password-protected PDFs. The engine (a few MB) downloads on first use. Everything runs locally.",
+    onlyPdf: "Please choose PDF files", loading: "Loading engine…", unlocking: "Unlocking…" },
+});
+
+const dropzone = document.getElementById("dropzone");
+const input = Object.assign(document.createElement("input"), { type: "file", accept: ".pdf,application/pdf", multiple: true, hidden: true });
+document.body.appendChild(input);
+const q = FT.createQueue({
+  listEl: document.getElementById("list"), countEl: document.getElementById("cnt"),
+  emptyHTML: empty(), onChange: (items) => {
+    document.getElementById("run").disabled = !items.length;
+    document.getElementById("dlAll").disabled = q.results().length < 2;
+  },
+});
+function empty() { return `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-1.5"/></svg><p>${FT.t("@emptyTitle")}</p><p class="sub">${FT.t("@emptySub")}</p></div>`; }
+function addFiles(files) {
+  const pdfs = files.filter((f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+  if (!pdfs.length) return FT.showToast(FT.t("onlyPdf"), "error");
+  q.add(pdfs);
+}
+FT.setupDropzone({ zone: dropzone, input, onFiles: addFiles });
+document.getElementById("reset").addEventListener("click", () => q.clear());
+document.addEventListener("ft:langchange", () => { if (!q.items.length) q.render(); });
+
+document.getElementById("run").addEventListener("click", async () => {
+  const pw = document.getElementById("pwd").value;
+  FT.showToast(FT.t("loading"));
+  for (let i = 0; i < q.items.length; i++) {
+    if (q.items[i].resultBlob) continue;
+    q.setProgress(i, 30);
+    try {
+      const bytes = new Uint8Array(await FT.readAsArrayBuffer(q.items[i].file));
+      const args = ["--password=" + pw, "--decrypt", "input.pdf", "output.pdf"];
+      const blob = await FT.qpdfRun(bytes, args, "output.pdf");
+      q.setResult(i, blob, FT.stripExt(q.items[i].file.name) + "_unlocked.pdf");
+    } catch (e) { q.setError(i, e.message || String(e)); }
+  }
+  FT.showToast(FT.t("@allDone"), "success");
+});
+document.getElementById("dlAll").addEventListener("click", () => FT.downloadAllAsZip(q.results(), "unlocked-pdf.zip"));
+</script>
+</body>
+</html>

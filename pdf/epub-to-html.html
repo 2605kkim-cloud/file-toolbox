@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPUB 转 HTML · 文件工具箱</title>
+<meta name="description" content="把 EPUB 电子书转换为单页 HTML，保留章节与图片。纯浏览器本地运行，不上传。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">EPUB 转 HTML</h1>
+      <p><span data-i18n="subtitle">电子书转单页 HTML</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="work">
+    <aside class="panel settings">
+      <h3 data-i18n="settings">转换设置</h3>
+      <div class="dropzone" id="dropzone">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h4 data-i18n="@dropHere">拖拽文件到这里</h4>
+        <p data-i18n="@orClick">或点击选择文件</p>
+        <button class="btn" data-choose data-i18n="@choose">选择文件</button>
+        <div class="formats"><span>EPUB</span></div>
+      </div>
+      <div class="action-row">
+        <button class="btn primary" id="run" disabled data-i18n="@start">开始转换</button>
+        <button class="btn ghost" id="reset" data-i18n="@reset">重置</button>
+      </div>
+    </aside>
+
+    <section class="panel results">
+      <div class="filelist-header">
+        <h3 data-i18n="@fileList">文件列表 <span class="count" id="cnt">0</span></h3>
+        <button class="btn small" id="dlAll" disabled data-i18n="@downloadAll">打包下载 ZIP</button>
+      </div>
+      <ul class="filelist" id="list"></ul>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">按章节顺序合并为单页 HTML</li>
+        <li data-i18n="f2">图片自动内联，文件可独立打开</li>
+        <li data-i18n="f3">支持批量转换</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">在浏览器查看电子书内容</li>
+        <li data-i18n="s2">提取 EPUB 内容用于网页</li>
+        <li data-i18n="s3">把电子书喂给 AI 或二次加工</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">选择或拖入 EPUB 文件</li>
+        <li data-i18n="o2">点击“开始转换”</li>
+        <li data-i18n="o3">下载生成的 HTML</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">转换效果取决于原 EPUB 的结构；复杂 CSS 样式可能不会完全保留。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script src="../assets/epub.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "EPUB 转 HTML", subtitle: "电子书转单页 HTML", settings: "转换设置",
+    f1: "按章节顺序合并为单页 HTML", f2: "图片自动内联，文件可独立打开", f3: "支持批量转换",
+    s1: "在浏览器查看电子书内容", s2: "提取 EPUB 内容用于网页", s3: "把电子书喂给 AI 或二次加工",
+    o1: "选择或拖入 EPUB 文件", o2: "点击“开始转换”", o3: "下载生成的 HTML",
+    note1: "转换效果取决于原 EPUB 的结构；复杂 CSS 样式可能不会完全保留。所有处理在浏览器本地完成。",
+    onlyEpub: "请选择 EPUB 文件", converting: "正在转换…" },
+  en: { title: "EPUB to HTML", subtitle: "E-book to single HTML", settings: "Settings",
+    f1: "Merge chapters into one HTML in order", f2: "Images inlined, file opens standalone", f3: "Batch conversion",
+    s1: "View e-book content in a browser", s2: "Extract EPUB content for the web", s3: "Feed e-books to AI or reuse",
+    o1: "Choose or drop EPUB files", o2: "Click Convert", o3: "Download the generated HTML",
+    note1: "Results depend on the source EPUB's structure; complex CSS may not be fully kept. Everything runs locally.",
+    onlyEpub: "Please choose EPUB files", converting: "Converting…" },
+});
+
+const dropzone = document.getElementById("dropzone");
+const input = Object.assign(document.createElement("input"), { type: "file", accept: ".epub,application/epub+zip", multiple: true, hidden: true });
+document.body.appendChild(input);
+const q = FT.createQueue({
+  listEl: document.getElementById("list"), countEl: document.getElementById("cnt"),
+  emptyHTML: empty(), onChange: (items) => {
+    document.getElementById("run").disabled = !items.length;
+    document.getElementById("dlAll").disabled = q.results().length < 2;
+  },
+});
+function empty() { return `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><p>${FT.t("@emptyTitle")}</p><p class="sub">${FT.t("@emptySub")}</p></div>`; }
+function addFiles(files) {
+  const eps = files.filter((f) => /\.epub$/i.test(f.name) || f.type === "application/epub+zip");
+  if (!eps.length) return FT.showToast(FT.t("onlyEpub"), "error");
+  q.add(eps);
+}
+FT.setupDropzone({ zone: dropzone, input, onFiles: addFiles });
+document.getElementById("reset").addEventListener("click", () => q.clear());
+document.addEventListener("ft:langchange", () => { if (!q.items.length) q.render(); });
+
+function buildHtml(title, chapters) {
+  const body = chapters.map((c) => `<section class="chapter">${c.html}</section>`).join("\n<hr/>\n");
+  return `<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>${FT.escapeHtml(title)}</title>
+<style>body{max-width:820px;margin:40px auto;padding:0 24px;font-family:-apple-system,Segoe UI,"PingFang SC","Microsoft YaHei",serif;line-height:1.8;color:#1a1a1a}
+img{max-width:100%;height:auto}.chapter{margin-bottom:30px}hr{border:none;border-top:1px solid #eee;margin:40px 0}h1,h2,h3{line-height:1.3}</style>
+</head><body>${body}</body></html>`;
+}
+document.getElementById("run").addEventListener("click", async () => {
+  for (let i = 0; i < q.items.length; i++) {
+    if (q.items[i].resultBlob) continue;
+    q.setProgress(i, 30);
+    try {
+      const buf = await FT.readAsArrayBuffer(q.items[i].file);
+      const { title, chapters } = await FT.parseEpub(buf);
+      const html = buildHtml(title || FT.stripExt(q.items[i].file.name), chapters);
+      q.setResult(i, new Blob([html], { type: "text/html" }), FT.stripExt(q.items[i].file.name) + ".html");
+    } catch (e) { q.setError(i, e.message || String(e)); }
+  }
+  FT.showToast(FT.t("@allDone"), "success");
+});
+document.getElementById("dlAll").addEventListener("click", () => FT.downloadAllAsZip(q.results(), "epub-to-html.zip"));
+</script>
+</body>
+</html>

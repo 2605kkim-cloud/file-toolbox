@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 转 PDF · 文件工具箱</title>
+<meta name="description" content="把 Markdown 渲染并导出为 PDF，支持代码高亮、表格，支持中文。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">Markdown 转 PDF</h1>
+      <p><span data-i18n="subtitle">渲染并导出 PDF · 支持中文</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <label class="field" style="margin:0" data-i18n="pageSize">页面大小</label>
+    <select id="pageSize"><option value="a4">A4</option><option value="letter">Letter</option></select>
+    <label class="field" style="margin:0" data-i18n="quality">清晰度</label>
+    <select id="scale"><option value="2" data-i18n="qStd">标准</option><option value="3" selected data-i18n="qHd">高清</option><option value="4" data-i18n="qUhd">超清</option></select>
+    <span class="spacer"></span>
+    <button class="btn small primary" id="exp" data-i18n="expPdf">导出 PDF</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="inMd">Markdown 输入</div>
+      <textarea id="src" spellcheck="false"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="previewArea">预览区</div>
+      <div class="preview" id="preview" style="background:#fff;color:#1a1a1a;padding:0">
+        <div class="md-body" id="paper" style="color:#1a1a1a;max-width:none;padding:24px"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">Markdown 渲染为 PDF</li>
+        <li data-i18n="f2">代码高亮、表格、图片</li>
+        <li data-i18n="f3">支持中文（浏览器渲染）</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把文档/笔记导出为 PDF</li>
+        <li data-i18n="s2">生成可打印的资料</li>
+        <li data-i18n="s3">分享 AI 输出的内容</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">输入或粘贴 Markdown</li>
+        <li data-i18n="o2">选择页面大小</li>
+        <li data-i18n="o3">点击导出 PDF</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">PDF 由浏览器渲染（html2canvas），超长内容会自动分页，复杂排版可能与预览略有差异。所有处理在本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "Markdown 转 PDF", subtitle: "渲染并导出 PDF · 支持中文", pageSize: "页面大小", quality: "清晰度", qStd: "标准", qHd: "高清", qUhd: "超清", expPdf: "导出 PDF",
+    inMd: "Markdown 输入", previewArea: "预览区",
+    f1: "Markdown 渲染为 PDF", f2: "代码高亮、表格、图片", f3: "支持中文（浏览器渲染）",
+    s1: "把文档/笔记导出为 PDF", s2: "生成可打印的资料", s3: "分享 AI 输出的内容",
+    o1: "输入或粘贴 Markdown", o2: "选择页面大小", o3: "点击导出 PDF",
+    note1: "PDF 由浏览器渲染（html2canvas），超长内容会自动分页，复杂排版可能与预览略有差异。所有处理在本地完成。", building: "正在生成 PDF…" },
+  en: { title: "Markdown to PDF", subtitle: "Render & export PDF · CJK supported", pageSize: "Page size", quality: "Quality", qStd: "Standard", qHd: "HD", qUhd: "Ultra", expPdf: "Export PDF",
+    inMd: "Markdown input", previewArea: "Preview",
+    f1: "Render Markdown to PDF", f2: "Code highlight, tables, images", f3: "CJK supported (browser render)",
+    s1: "Export docs/notes to PDF", s2: "Make printable material", s3: "Share AI output",
+    o1: "Type or paste Markdown", o2: "Pick a page size", o3: "Click Export PDF",
+    note1: "PDF is rendered by the browser (html2canvas); long content auto-paginates and complex layouts may differ from the preview. Everything runs locally.", building: "Building PDF…" },
+});
+
+marked.setOptions({ gfm: true });
+const src = document.getElementById("src");
+const paper = document.getElementById("paper");
+function render() {
+  paper.innerHTML = DOMPurify.sanitize(marked.parse(src.value || ""));
+  paper.querySelectorAll("pre code").forEach((el) => { try { hljs.highlightElement(el); } catch (e) {} });
+}
+src.addEventListener("input", render);
+document.getElementById("exp").addEventListener("click", () => {
+  FT.showToast(FT.t("building"));
+  const fmt = document.getElementById("pageSize").value;
+  const scale = +document.getElementById("scale").value;
+  const clone = paper.cloneNode(true);
+  clone.style.cssText = "color:#1a1a1a;background:#fff;max-width:760px;margin:0 auto;padding:24px;line-height:1.7";
+  html2pdf().set({ margin: 10, filename: "document.pdf", image: { type: "jpeg", quality: 0.98 }, html2canvas: { scale, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: fmt } }).from(clone).save();
+});
+
+src.value = "# 文档标题\n\n这是 **Markdown 转 PDF** 示例。\n\n## 列表\n- 项目一\n- 项目二\n\n## 代码\n```js\nconsole.log('hello');\n```\n\n## 表格\n| 名称 | 值 |\n| --- | --- |\n| A | 1 |\n| B | 2 |";
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word 转 Markdown · 文件工具箱</title>
+<meta name="description" content="把 Word(.docx) 转换为 Markdown，保留标题、列表、表格。纯浏览器本地运行，不上传。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown@7.2.0/dist/turndown.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">Word 转 Markdown</h1>
+      <p><span data-i18n="subtitle">.docx → Markdown</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="work">
+    <aside class="panel settings">
+      <h3 data-i18n="settings">转换设置</h3>
+      <div class="dropzone" id="dropzone">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+        <h4 data-i18n="@dropHere">拖拽文件到这里</h4>
+        <p data-i18n="@orClick">或点击选择文件</p>
+        <button class="btn" data-choose data-i18n="@choose">选择文件</button>
+        <div class="formats"><span>DOCX</span></div>
+      </div>
+      <div id="fileName" class="fi-meta" style="margin-top:10px"></div>
+      <div class="action-row">
+        <button class="btn primary" id="run" disabled data-i18n="@start">开始转换</button>
+        <button class="btn ghost" id="reset" data-i18n="@reset">重置</button>
+      </div>
+    </aside>
+
+    <section class="panel results">
+      <div class="filelist-header">
+        <h3 data-i18n="result">Markdown 结果</h3>
+        <div>
+          <button class="btn small" id="copy" disabled data-i18n="@copy">复制</button>
+          <button class="btn small primary" id="dl" disabled data-i18n="dlMd">下载 .md</button>
+        </div>
+      </div>
+      <div id="status" class="fi-meta" style="margin-bottom:8px"></div>
+      <textarea id="out" readonly style="min-height:340px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.6" data-i18n-ph="placeholder"></textarea>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">.docx 转 Markdown</li>
+        <li data-i18n="f2">保留标题、列表、表格</li>
+        <li data-i18n="f3">复制或下载 .md</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把 Word 文档转成 Markdown 笔记</li>
+        <li data-i18n="s2">迁移内容到博客/知识库</li>
+        <li data-i18n="s3">把 Word 内容喂给 AI</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">选择或拖入 .docx</li>
+        <li data-i18n="o2">点击开始转换</li>
+        <li data-i18n="o3">复制或下载结果</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">仅支持 .docx（不支持旧版 .doc）。复杂排版、文本框、公式可能丢失。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "Word 转 Markdown", subtitle: ".docx → Markdown", settings: "转换设置", result: "Markdown 结果", dlMd: "下载 .md", placeholder: "转换后的 Markdown 将显示在这里…",
+    f1: ".docx 转 Markdown", f2: "保留标题、列表、表格", f3: "复制或下载 .md",
+    s1: "把 Word 文档转成 Markdown 笔记", s2: "迁移内容到博客/知识库", s3: "把 Word 内容喂给 AI",
+    o1: "选择或拖入 .docx", o2: "点击开始转换", o3: "复制或下载结果",
+    note1: "仅支持 .docx（不支持旧版 .doc）。复杂排版、文本框、公式可能丢失。所有处理在浏览器本地完成。",
+    onlyDocx: "请选择 .docx 文件", converting: "正在转换…", done: "完成" },
+  en: { title: "Word to Markdown", subtitle: ".docx → Markdown", settings: "Settings", result: "Markdown result", dlMd: "Download .md", placeholder: "Converted Markdown will appear here…",
+    f1: ".docx to Markdown", f2: "Keep headings, lists, tables", f3: "Copy or download .md",
+    s1: "Turn Word docs into Markdown notes", s2: "Migrate content to blog/wiki", s3: "Feed Word content to your AI",
+    o1: "Choose or drop a .docx", o2: "Click Convert", o3: "Copy or download the result",
+    note1: "Only .docx (not legacy .doc). Complex layouts, text boxes and equations may be lost. Everything runs locally.",
+    onlyDocx: "Please choose a .docx file", converting: "Converting…", done: "Done" },
+});
+
+const td = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" });
+if (window.turndownPluginGfm) td.use(window.turndownPluginGfm.gfm);
+const dropzone = document.getElementById("dropzone");
+const input = Object.assign(document.createElement("input"), { type: "file", accept: ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document", hidden: true });
+document.body.appendChild(input);
+const out = document.getElementById("out");
+const statusEl = document.getElementById("status");
+let file = null;
+
+FT.setupDropzone({ zone: dropzone, input, onFiles: (fs) => {
+  const f = fs.find((x) => /\.docx$/i.test(x.name));
+  if (!f) return FT.showToast(FT.t("onlyDocx"), "error");
+  file = f; document.getElementById("fileName").textContent = f.name + " · " + FT.fmtSize(f.size);
+  document.getElementById("run").disabled = false;
+}});
+document.getElementById("reset").addEventListener("click", () => {
+  file = null; out.value = ""; statusEl.textContent = ""; document.getElementById("fileName").textContent = "";
+  document.getElementById("run").disabled = true; setBtns(false);
+});
+function setBtns(on) { document.getElementById("copy").disabled = !on; document.getElementById("dl").disabled = !on; }
+document.getElementById("copy").addEventListener("click", () => FT.copyText(out.value));
+document.getElementById("dl").addEventListener("click", () => FT.downloadText(out.value, FT.stripExt(file.name) + ".md", "text/markdown"));
+
+document.getElementById("run").addEventListener("click", async () => {
+  if (!file) return;
+  setBtns(false); statusEl.textContent = FT.t("converting");
+  try {
+    const buf = await FT.readAsArrayBuffer(file);
+    const { value: html } = await mammoth.convertToHtml({ arrayBuffer: buf });
+    out.value = FT.tidyMarkdown(td.turndown(FT.cleanHtmlForMd(html || "")));
+    statusEl.textContent = FT.t("done");
+    setBtns(true);
+    FT.showToast(FT.t("@allDone"), "success");
+  } catch (e) { statusEl.textContent = ""; FT.showToast(FT.t("@failed") + ": " + (e.message || e), "error"); }
+});
+</script>
+</body>
+</html>

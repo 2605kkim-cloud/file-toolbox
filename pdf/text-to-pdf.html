@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文本转 PDF · 文件工具箱</title>
+<meta name="description" content="把纯文本生成 PDF，支持中文，可调字号与页面大小，自动分页。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">文本转 PDF</h1>
+      <p><span data-i18n="subtitle">纯文本生成 PDF · 支持中文</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <button class="btn small" id="upload" data-i18n="uploadTxt">上传 .txt</button>
+    <label class="field" style="margin:0" data-i18n="fontSize">字号</label>
+    <select id="fontSize"><option value="12">12</option><option value="14" selected>14</option><option value="16">16</option><option value="18">18</option></select>
+    <label class="field" style="margin:0" data-i18n="pageSize">页面</label>
+    <select id="pageSize"><option value="a4">A4</option><option value="letter">Letter</option></select>
+    <label class="field" style="margin:0" data-i18n="quality">清晰度</label>
+    <select id="scale"><option value="2" data-i18n="qStd">标准</option><option value="3" selected data-i18n="qHd">高清</option><option value="4" data-i18n="qUhd">超清</option></select>
+    <span class="spacer"></span>
+    <button class="btn small primary" id="exp" data-i18n="expPdf">导出 PDF</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="inText">文本输入</div>
+      <textarea id="src" spellcheck="false"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="previewArea">预览区</div>
+      <div class="preview" id="preview" style="background:#fff"><div id="paper" style="white-space:pre-wrap;word-wrap:break-word;color:#1a1a1a;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;padding:24px;line-height:1.7"></div></div>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">纯文本生成 PDF</li>
+        <li data-i18n="f2">支持中文，无需嵌入字体</li>
+        <li data-i18n="f3">可调字号、页面，自动分页</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把笔记/日志导出为 PDF</li>
+        <li data-i18n="s2">生成可打印的文本文件</li>
+        <li data-i18n="s3">归档纯文本资料</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">输入或粘贴文本</li>
+        <li data-i18n="o2">设置字号与页面</li>
+        <li data-i18n="o3">点击导出 PDF</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">使用浏览器渲染，中文显示正常。超长文本会自动分页。所有处理在本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "文本转 PDF", subtitle: "纯文本生成 PDF · 支持中文", uploadTxt: "上传 .txt", fontSize: "字号", pageSize: "页面", quality: "清晰度", qStd: "标准", qHd: "高清", qUhd: "超清", expPdf: "导出 PDF",
+    inText: "文本输入", previewArea: "预览区",
+    f1: "纯文本生成 PDF", f2: "支持中文，无需嵌入字体", f3: "可调字号、页面，自动分页",
+    s1: "把笔记/日志导出为 PDF", s2: "生成可打印的文本文件", s3: "归档纯文本资料",
+    o1: "输入或粘贴文本", o2: "设置字号与页面", o3: "点击导出 PDF",
+    note1: "使用浏览器渲染，中文显示正常。超长文本会自动分页。所有处理在本地完成。", building: "正在生成 PDF…", placeholder: "在此输入或粘贴文本…" },
+  en: { title: "Text to PDF", subtitle: "Plain text to PDF · CJK supported", uploadTxt: "Upload .txt", fontSize: "Font", pageSize: "Page", quality: "Quality", qStd: "Standard", qHd: "HD", qUhd: "Ultra", expPdf: "Export PDF",
+    inText: "Text input", previewArea: "Preview",
+    f1: "Plain text to PDF", f2: "CJK supported, no font embedding", f3: "Adjustable font/page, auto pagination",
+    s1: "Export notes/logs to PDF", s2: "Make printable text files", s3: "Archive plain text",
+    o1: "Type or paste text", o2: "Set font and page", o3: "Click Export PDF",
+    note1: "Rendered by the browser, so CJK shows correctly. Long text auto-paginates. Everything runs locally.", building: "Building PDF…", placeholder: "Type or paste text here…" },
+});
+
+const src = document.getElementById("src");
+const paper = document.getElementById("paper");
+const fontSel = document.getElementById("fontSize");
+function render() { paper.textContent = src.value || ""; paper.style.fontSize = fontSel.value + "px"; }
+src.addEventListener("input", render);
+fontSel.addEventListener("change", render);
+document.getElementById("exp").addEventListener("click", () => {
+  FT.showToast(FT.t("building"));
+  const clone = paper.cloneNode(true);
+  clone.style.cssText = paper.style.cssText + ";max-width:760px;margin:0 auto;background:#fff";
+  const scale = +document.getElementById("scale").value;
+  html2pdf().set({ margin: 12, filename: "text.pdf", image: { type: "jpeg", quality: 0.98 }, html2canvas: { scale, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: document.getElementById("pageSize").value }, pagebreak: { mode: ["css", "legacy"] } }).from(clone).save();
+});
+const fileInput = Object.assign(document.createElement("input"), { type: "file", accept: ".txt,text/plain", hidden: true });
+document.body.appendChild(fileInput);
+document.getElementById("upload").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async () => { if (fileInput.files[0]) { src.value = await FT.readAsText(fileInput.files[0]); render(); } fileInput.value = ""; });
+document.addEventListener("ft:langchange", () => { src.placeholder = FT.t("placeholder"); });
+
+src.placeholder = FT.t("placeholder");
+src.value = "这是一段示例文本。\n\nText to PDF 支持中文与换行，会自动分页。\n\n第二段……";
+render();
+</script>
+</body>
+</html>

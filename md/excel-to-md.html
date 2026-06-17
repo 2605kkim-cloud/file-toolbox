@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel/CSV 转 Markdown · 文件工具箱</title>
+<meta name="description" content="把 Excel(.xlsx/.xls) 或 CSV 转换为 Markdown 表格，支持多工作表。纯浏览器本地运行，不上传。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">Excel/CSV 转 Markdown</h1>
+      <p><span data-i18n="subtitle">表格 → Markdown 表格</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="work">
+    <aside class="panel settings">
+      <h3 data-i18n="settings">转换设置</h3>
+      <div class="dropzone" id="dropzone">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <h4 data-i18n="@dropHere">拖拽文件到这里</h4>
+        <p data-i18n="@orClick">或点击选择文件</p>
+        <button class="btn" data-choose data-i18n="@choose">选择文件</button>
+        <div class="formats"><span>XLSX</span><span>XLS</span><span>CSV</span></div>
+      </div>
+      <div id="fileName" class="fi-meta" style="margin-top:10px"></div>
+      <label class="check-row"><input type="checkbox" id="firstHead" checked><span data-i18n="firstHead">首行作为表头</span></label>
+      <div class="action-row">
+        <button class="btn primary" id="run" disabled data-i18n="@start">开始转换</button>
+        <button class="btn ghost" id="reset" data-i18n="@reset">重置</button>
+      </div>
+    </aside>
+
+    <section class="panel results">
+      <div class="filelist-header">
+        <h3 data-i18n="result">Markdown 结果</h3>
+        <div>
+          <button class="btn small" id="copy" disabled data-i18n="@copy">复制</button>
+          <button class="btn small primary" id="dl" disabled data-i18n="dlMd">下载 .md</button>
+        </div>
+      </div>
+      <div id="status" class="fi-meta" style="margin-bottom:8px"></div>
+      <textarea id="out" readonly style="min-height:340px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.6" data-i18n-ph="placeholder"></textarea>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">Excel/CSV 转 Markdown 表格</li>
+        <li data-i18n="f2">支持多工作表</li>
+        <li data-i18n="f3">复制或下载 .md</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把表格放进 Markdown 文档</li>
+        <li data-i18n="s2">把数据喂给 AI</li>
+        <li data-i18n="s3">在 GitHub/README 展示表格</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">选择或拖入表格文件</li>
+        <li data-i18n="o2">点击开始转换</li>
+        <li data-i18n="o3">复制或下载结果</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">仅转换单元格的值；合并单元格、公式结果、图表与样式不会保留。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "Excel/CSV 转 Markdown", subtitle: "表格 → Markdown 表格", settings: "转换设置", result: "Markdown 结果", dlMd: "下载 .md", firstHead: "首行作为表头", placeholder: "转换后的 Markdown 将显示在这里…",
+    f1: "Excel/CSV 转 Markdown 表格", f2: "支持多工作表", f3: "复制或下载 .md",
+    s1: "把表格放进 Markdown 文档", s2: "把数据喂给 AI", s3: "在 GitHub/README 展示表格",
+    o1: "选择或拖入表格文件", o2: "点击开始转换", o3: "复制或下载结果",
+    note1: "仅转换单元格的值；合并单元格、公式结果、图表与样式不会保留。所有处理在浏览器本地完成。",
+    onlyXls: "请选择 Excel 或 CSV 文件", converting: "正在转换…", done: "完成", sheet: "工作表" },
+  en: { title: "Excel/CSV to Markdown", subtitle: "Sheets → Markdown tables", settings: "Settings", result: "Markdown result", dlMd: "Download .md", firstHead: "First row as header", placeholder: "Converted Markdown will appear here…",
+    f1: "Excel/CSV to Markdown tables", f2: "Multiple worksheets", f3: "Copy or download .md",
+    s1: "Put tables into Markdown docs", s2: "Feed data to your AI", s3: "Show tables on GitHub/README",
+    o1: "Choose or drop a spreadsheet", o2: "Click Convert", o3: "Copy or download the result",
+    note1: "Only cell values are converted; merged cells, formula results, charts and styles are not kept. Everything runs locally.",
+    onlyXls: "Please choose an Excel or CSV file", converting: "Converting…", done: "Done", sheet: "Sheet" },
+});
+
+const dropzone = document.getElementById("dropzone");
+const input = Object.assign(document.createElement("input"), { type: "file", accept: ".xlsx,.xls,.csv", hidden: true });
+document.body.appendChild(input);
+const out = document.getElementById("out");
+const statusEl = document.getElementById("status");
+let file = null;
+
+FT.setupDropzone({ zone: dropzone, input, onFiles: (fs) => {
+  const f = fs.find((x) => /\.(xlsx|xls|csv)$/i.test(x.name));
+  if (!f) return FT.showToast(FT.t("onlyXls"), "error");
+  file = f; document.getElementById("fileName").textContent = f.name + " · " + FT.fmtSize(f.size);
+  document.getElementById("run").disabled = false;
+}});
+document.getElementById("reset").addEventListener("click", () => {
+  file = null; out.value = ""; statusEl.textContent = ""; document.getElementById("fileName").textContent = "";
+  document.getElementById("run").disabled = true; setBtns(false);
+});
+function setBtns(on) { document.getElementById("copy").disabled = !on; document.getElementById("dl").disabled = !on; }
+document.getElementById("copy").addEventListener("click", () => FT.copyText(out.value));
+document.getElementById("dl").addEventListener("click", () => FT.downloadText(out.value, FT.stripExt(file.name) + ".md", "text/markdown"));
+
+function cell(v) { return String(v == null ? "" : v).replace(/\|/g, "\\|").replace(/\n/g, " "); }
+function toTable(rows, firstHead) {
+  rows = rows.filter((r) => r.some((c) => c != null && String(c).trim() !== ""));
+  if (!rows.length) return "";
+  const cols = Math.max(...rows.map((r) => r.length));
+  rows = rows.map((r) => { const a = r.slice(); while (a.length < cols) a.push(""); return a; });
+  let header, body;
+  if (firstHead) { header = rows[0]; body = rows.slice(1); }
+  else { header = Array.from({ length: cols }, (_, i) => "列" + (i + 1)); body = rows; }
+  let md = "| " + header.map(cell).join(" | ") + " |\n";
+  md += "| " + header.map(() => "---").join(" | ") + " |\n";
+  body.forEach((r) => { md += "| " + r.map(cell).join(" | ") + " |\n"; });
+  return md;
+}
+
+document.getElementById("run").addEventListener("click", async () => {
+  if (!file) return;
+  setBtns(false); statusEl.textContent = FT.t("converting");
+  try {
+    const buf = await FT.readAsArrayBuffer(file);
+    const wb = XLSX.read(buf, { type: "array" });
+    const firstHead = document.getElementById("firstHead").checked;
+    const multi = wb.SheetNames.length > 1;
+    const parts = [];
+    wb.SheetNames.forEach((name) => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: "" });
+      const tbl = toTable(rows, firstHead);
+      if (tbl) parts.push((multi ? "## " + name + "\n\n" : "") + tbl);
+    });
+    out.value = parts.join("\n\n");
+    statusEl.textContent = FT.t("done");
+    setBtns(true);
+    FT.showToast(FT.t("@allDone"), "success");
+  } catch (e) { statusEl.textContent = ""; FT.showToast(FT.t("@failed") + ": " + (e.message || e), "error"); }
+});
+</script>
+</body>
+</html>

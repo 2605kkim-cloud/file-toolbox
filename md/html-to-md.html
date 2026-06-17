@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML 转 Markdown · 文件工具箱</title>
+<meta name="description" content="把 HTML 转换为 Markdown，支持粘贴或上传 .html，支持表格、删除线等 GFM 语法。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/turndown@7.2.0/dist/turndown.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">HTML 转 Markdown</h1>
+      <p><span data-i18n="subtitle">粘贴或上传 HTML</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <button class="btn small" id="upload" data-i18n="uploadHtml">上传 .html</button>
+    <span class="spacer"></span>
+    <button class="btn small" id="copy" data-i18n="@copy">复制</button>
+    <button class="btn small primary" id="dl" data-i18n="@download">下载 .md</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="inHtml">HTML 输入</div>
+      <textarea id="src" spellcheck="false" style="flex:1;border:none;background:transparent;padding:14px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.6;resize:none"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="outMd">Markdown 输出</div>
+      <textarea id="out" spellcheck="false" readonly style="flex:1;border:none;background:transparent;padding:14px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.6;resize:none"></textarea>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">支持粘贴 HTML 或上传 .html</li>
+        <li data-i18n="f2">支持表格、删除线等 GFM 语法</li>
+        <li data-i18n="f3">实时转换，复制/下载</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把网页内容转成 Markdown</li>
+        <li data-i18n="s2">整理富文本到 Markdown 笔记</li>
+        <li data-i18n="s3">把 HTML 内容喂给 AI</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">粘贴 HTML 或上传文件</li>
+        <li data-i18n="o2">右侧得到 Markdown</li>
+        <li data-i18n="o3">复制或下载</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">复杂的页面样式不会保留，仅转换结构与文字。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "HTML 转 Markdown", subtitle: "粘贴或上传 HTML", uploadHtml: "上传 .html",
+    inHtml: "HTML 输入", outMd: "Markdown 输出",
+    f1: "支持粘贴 HTML 或上传 .html", f2: "支持表格、删除线等 GFM 语法", f3: "实时转换，复制/下载",
+    s1: "把网页内容转成 Markdown", s2: "整理富文本到 Markdown 笔记", s3: "把 HTML 内容喂给 AI",
+    o1: "粘贴 HTML 或上传文件", o2: "右侧得到 Markdown", o3: "复制或下载",
+    note1: "复杂的页面样式不会保留，仅转换结构与文字。所有处理在浏览器本地完成。", placeholder: "在此粘贴 HTML…" },
+  en: { title: "HTML to Markdown", subtitle: "Paste or upload HTML", uploadHtml: "Upload .html",
+    inHtml: "HTML input", outMd: "Markdown output",
+    f1: "Paste HTML or upload .html", f2: "Tables, strikethrough & GFM", f3: "Live convert, copy/download",
+    s1: "Turn web content into Markdown", s2: "Tidy rich text into Markdown notes", s3: "Feed HTML content to your AI",
+    o1: "Paste HTML or upload a file", o2: "Get Markdown on the right", o3: "Copy or download",
+    note1: "Complex page styles are not kept — only structure and text are converted. Everything runs locally.", placeholder: "Paste HTML here…" },
+});
+
+const td = new TurndownService({ headingStyle: "atx", codeBlockStyle: "fenced", bulletListMarker: "-" });
+if (window.turndownPluginGfm) td.use(window.turndownPluginGfm.gfm);
+const src = document.getElementById("src");
+const out = document.getElementById("out");
+function build() { try { out.value = FT.tidyMarkdown(td.turndown(FT.cleanHtmlForMd(src.value || ""))); } catch (e) { out.value = ""; } }
+src.addEventListener("input", build);
+document.getElementById("copy").addEventListener("click", () => FT.copyText(out.value));
+document.getElementById("dl").addEventListener("click", () => FT.downloadText(out.value, "converted.md", "text/markdown"));
+
+const fileInput = Object.assign(document.createElement("input"), { type: "file", accept: ".html,.htm,text/html", hidden: true });
+document.body.appendChild(fileInput);
+document.getElementById("upload").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async () => { if (fileInput.files[0]) { src.value = await FT.readAsText(fileInput.files[0]); build(); } fileInput.value = ""; });
+document.addEventListener("ft:langchange", () => { src.placeholder = FT.t("placeholder"); });
+
+src.placeholder = FT.t("placeholder");
+src.value = "<h1>标题</h1>\n<p>这是 <strong>HTML</strong> 段落。</p>\n<ul><li>项目一</li><li>项目二</li></ul>";
+build();
+</script>
+</body>
+</html>

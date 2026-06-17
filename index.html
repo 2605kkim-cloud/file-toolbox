@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#03081a">
+<meta name="color-scheme" content="dark">
+<title>文件工具箱 File Toolbox · 免费在线文件编辑与格式转换</title>
+<meta name="description" content="免费在线文件工具箱：Markdown / Mermaid / 思维导图编辑器，图片/文本转 PDF，PDF 转图片/合并/加密/解锁/文字提取，Word/Excel/PDF/EPUB 转 Markdown 等。100% 浏览器本地处理，文件不上传。">
+<meta name="keywords" content="文件转换,markdown编辑器,mermaid,思维导图,PDF工具,PDF合并,PDF加密,word转markdown,html转markdown,在线工具,file toolbox">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='.5' stop-color='%2306b6d4'/%3E%3Cstop offset='1' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='5' fill='url(%23g)'/%3E%3Cpath d='M5 3h8l6 6v12H5V3z' stroke='white' stroke-width='1.8' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M13 3v6h6' stroke='white' stroke-width='1.8' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/shared.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="@toolbox">文件工具箱</h1>
+      <p><span data-i18n="heroTag">在线文件编辑与格式转换</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1 data-i18n="@toolbox">文件工具箱</h1>
+    <p data-i18n="heroSub">编辑器与文件格式转换一站式集合 · 全部在浏览器本地完成，文件不上传、无需登录、无广告。</p>
+    <div class="badges">
+      <span class="badge" data-i18n="@noBackend">纯前端处理，文件不会上传到任何服务器</span>
+    </div>
+  </section>
+
+  <div id="cats"></div>
+</main>
+
+<div class="toast"></div>
+<script src="assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: {
+    heroTag: "在线文件编辑与格式转换",
+    heroSub: "编辑器与文件格式转换一站式集合 · 全部在浏览器本地完成，文件不上传、无需登录、无广告。",
+    catEditor: "编辑器", catEditorDesc: "实时预览的图文编辑器",
+    catPdf: "PDF 与文件转换", catPdfDesc: "PDF 处理与常见文件互转",
+    catMd: "HTML 与 Markdown 互转", catMdDesc: "AI 时代常用的标记语言转换",
+    catToMd: "各种格式 → Markdown", catToMdDesc: "把文档一键转成 Markdown，喂给 AI 更方便",
+  },
+  en: {
+    heroTag: "Online file editing & format conversion",
+    heroSub: "An all-in-one suite of editors and file converters — runs fully in your browser. No upload, no signup, no ads.",
+    catEditor: "Editors", catEditorDesc: "Live-preview content editors",
+    catPdf: "PDF & file conversion", catPdfDesc: "PDF tools and common file conversions",
+    catMd: "HTML ⇄ Markdown", catMdDesc: "Markup conversions for the AI era",
+    catToMd: "Anything → Markdown", catToMdDesc: "Turn documents into Markdown to feed your AI",
+  },
+});
+
+const CATS = [
+  { key: "catEditor", icon: "✏️", tools: [
+    { href: "editor/markdown.html", icon: "📝", zh: "Markdown 编辑器", en: "Markdown Editor", zhD: "实时预览，导出 HTML/PDF", enD: "Live preview, export HTML/PDF", tag: "ok" },
+    { href: "editor/mermaid.html", icon: "📊", zh: "Mermaid 编辑器", en: "Mermaid Editor", zhD: "流程图/时序图/甘特图，导出 SVG/PNG", enD: "Flow/sequence/gantt, export SVG/PNG", tag: "ok" },
+    { href: "editor/mindmap.html", icon: "🧠", zh: "思维导图编辑器", en: "Mind Map Editor", zhD: "Markdown 转脑图，导出 SVG/PNG", enD: "Markdown to mind map, export SVG/PNG", tag: "ok" },
+  ]},
+  { key: "catPdf", icon: "📄", tools: [
+    { href: "pdf/image-to-pdf.html", icon: "🖼️", zh: "图片转 PDF", en: "Images to PDF", zhD: "多张图片合并为 PDF", enD: "Merge images into one PDF", tag: "ok" },
+    { href: "pdf/text-to-pdf.html", icon: "🔤", zh: "文本转 PDF", en: "Text to PDF", zhD: "纯文本生成 PDF（支持中文）", enD: "Plain text to PDF (CJK supported)", tag: "ok" },
+    { href: "pdf/pdf-to-image.html", icon: "🏞️", zh: "PDF 转图片", en: "PDF to Images", zhD: "每页导出 PNG/JPG", enD: "Export each page as PNG/JPG", tag: "ok" },
+    { href: "pdf/pdf-merge.html", icon: "🔗", zh: "PDF 合并", en: "Merge PDF", zhD: "多个 PDF 合并，可排序", enD: "Combine PDFs, reorderable", tag: "ok" },
+    { href: "pdf/pdf-encrypt.html", icon: "🔒", zh: "PDF 加密", en: "Encrypt PDF", zhD: "为 PDF 添加打开密码", enD: "Add an open password", tag: "ok" },
+    { href: "pdf/pdf-unlock.html", icon: "🔓", zh: "PDF 解锁", en: "Unlock PDF", zhD: "去除密码与限制", enD: "Remove password & restrictions", tag: "ok" },
+    { href: "pdf/pdf-extract-text.html", icon: "🔍", zh: "PDF 文字提取", en: "Extract Text", zhD: "提取文字，扫描件 OCR", enD: "Extract text, OCR for scans", tag: "ok" },
+    { href: "pdf/epub-to-html.html", icon: "📖", zh: "EPUB 转 HTML", en: "EPUB to HTML", zhD: "电子书转单页 HTML", enD: "E-book to single HTML", tag: "ok" },
+  ]},
+  { key: "catMd", icon: "🔁", tools: [
+    { href: "md/md-to-html.html", icon: "🌐", zh: "Markdown 转 HTML", en: "Markdown to HTML", zhD: "片段或完整 HTML 文档", enD: "Fragment or full HTML doc", tag: "ok" },
+    { href: "md/html-to-md.html", icon: "📝", zh: "HTML 转 Markdown", en: "HTML to Markdown", zhD: "上传或粘贴 HTML", enD: "Upload or paste HTML", tag: "ok" },
+    { href: "md/md-to-pdf.html", icon: "📄", zh: "Markdown 转 PDF", en: "Markdown to PDF", zhD: "渲染并导出 PDF", enD: "Render and export PDF", tag: "ok" },
+    { href: "md/html-to-pdf.html", icon: "🧾", zh: "HTML 转 PDF", en: "HTML to PDF", zhD: "网页/HTML 导出 PDF", enD: "Export HTML to PDF", tag: "ok" },
+    { href: "md/md-to-word.html", icon: "📘", zh: "Markdown 转 Word", en: "Markdown to Word", zhD: "导出 .docx 文档", enD: "Export .docx document", tag: "ok" },
+    { href: "md/md-to-image.html", icon: "🖼️", zh: "Markdown 转图片", en: "Markdown to Image", zhD: "渲染为 PNG 长图", enD: "Render to a PNG image", tag: "ok" },
+  ]},
+  { key: "catToMd", icon: "⬇️", tools: [
+    { href: "md/word-to-md.html", icon: "📘", zh: "Word 转 Markdown", en: "Word to Markdown", zhD: ".docx → Markdown", enD: ".docx → Markdown", tag: "ok" },
+    { href: "md/excel-to-md.html", icon: "📗", zh: "Excel/CSV 转 Markdown", en: "Excel/CSV to Markdown", zhD: "表格 → Markdown 表格", enD: "Sheets → Markdown tables", tag: "ok" },
+    { href: "md/pdf-to-md.html", icon: "📄", zh: "PDF 转 Markdown", en: "PDF to Markdown", zhD: "抽取文字 → Markdown", enD: "Extract text → Markdown", tag: "beta" },
+    { href: "md/epub-to-md.html", icon: "📖", zh: "EPUB 转 Markdown", en: "EPUB to Markdown", zhD: "电子书 → Markdown", enD: "E-book → Markdown", tag: "beta" },
+  ]},
+];
+
+const wrap = document.getElementById("cats");
+CATS.forEach((cat) => {
+  const sec = document.createElement("section");
+  sec.className = "cat-section";
+  const lang = FT.getLang();
+  sec.innerHTML =
+    `<h2><span class="cat-icon">${cat.icon}</span><span data-i18n="${cat.key}"></span></h2>
+     <p class="cat-desc" data-i18n="${cat.key}Desc"></p>
+     <div class="card-grid"></div>`;
+  const grid = sec.querySelector(".card-grid");
+  cat.tools.forEach((tdef) => {
+    const a = document.createElement("a");
+    a.className = "tool-card"; a.href = tdef.href;
+    a.innerHTML =
+      `<span class="tc-tag ${tdef.tag}">${tdef.tag === "ok" ? "✓" : "beta"}</span>
+       <span class="tc-icon" style="background:rgba(139,92,246,.16);font-size:21px">${tdef.icon}</span>
+       <span class="tc-name" data-name-zh="${tdef.zh}" data-name-en="${tdef.en}">${tdef.zh}</span>
+       <span class="tc-desc" data-desc-zh="${tdef.zhD}" data-desc-en="${tdef.enD}">${tdef.zhD}</span>`;
+    grid.appendChild(a);
+  });
+  wrap.appendChild(sec);
+});
+
+function localizeCards() {
+  const lang = FT.getLang();
+  document.querySelectorAll(".tc-name").forEach((el) => { el.textContent = el.getAttribute("data-name-" + lang); });
+  document.querySelectorAll(".tc-desc").forEach((el) => { el.textContent = el.getAttribute("data-desc-" + lang); });
+}
+document.addEventListener("ft:langchange", localizeCards);
+FT.applyI18n();
+localizeCards();
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 转图片 · 文件工具箱</title>
+<meta name="description" content="把 Markdown 渲染为 PNG 长图，可选宽度与主题。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">Markdown 转图片</h1>
+      <p><span data-i18n="subtitle">渲染为 PNG 长图</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <label class="field" style="margin:0" data-i18n="theme">主题</label>
+    <select id="theme"><option value="light" data-i18n="light">浅色</option><option value="dark" data-i18n="dark">深色</option></select>
+    <label class="field" style="margin:0" data-i18n="width">宽度</label>
+    <select id="width"><option value="680">680</option><option value="800">800</option><option value="1080">1080</option></select>
+    <span class="spacer"></span>
+    <button class="btn small primary" id="exp" data-i18n="expPng">导出 PNG</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="inMd">Markdown 输入</div>
+      <textarea id="src" spellcheck="false"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="previewArea">预览区</div>
+      <div class="preview" id="previewWrap" style="display:flex;justify-content:center;background:#1a1a2e">
+        <div id="paper" class="md-body" style="width:680px"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">Markdown 渲染为 PNG 长图</li>
+        <li data-i18n="f2">浅色/深色主题，多种宽度</li>
+        <li data-i18n="f3">2 倍清晰度导出</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把笔记/总结发到社交平台</li>
+        <li data-i18n="s2">生成图文卡片</li>
+        <li data-i18n="s3">分享 AI 输出的内容</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">输入或粘贴 Markdown</li>
+        <li data-i18n="o2">选择主题与宽度</li>
+        <li data-i18n="o3">点击导出 PNG</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">网络图片需允许跨域才会出现在图片中。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "Markdown 转图片", subtitle: "渲染为 PNG 长图", theme: "主题", light: "浅色", dark: "深色", width: "宽度", expPng: "导出 PNG",
+    inMd: "Markdown 输入", previewArea: "预览区",
+    f1: "Markdown 渲染为 PNG 长图", f2: "浅色/深色主题，多种宽度", f3: "2 倍清晰度导出",
+    s1: "把笔记/总结发到社交平台", s2: "生成图文卡片", s3: "分享 AI 输出的内容",
+    o1: "输入或粘贴 Markdown", o2: "选择主题与宽度", o3: "点击导出 PNG",
+    note1: "网络图片需允许跨域才会出现在图片中。所有处理在浏览器本地完成。", building: "正在生成图片…",
+    tooTall: "内容较长，已自动降低清晰度以适配图片尺寸上限", exportFail: "图片导出失败" },
+  en: { title: "Markdown to Image", subtitle: "Render to a PNG image", theme: "Theme", light: "Light", dark: "Dark", width: "Width", expPng: "Export PNG",
+    inMd: "Markdown input", previewArea: "Preview",
+    f1: "Render Markdown to a long PNG", f2: "Light/dark themes, multiple widths", f3: "2× resolution export",
+    s1: "Post notes/summaries to social", s2: "Make image cards", s3: "Share AI output",
+    o1: "Type or paste Markdown", o2: "Pick theme and width", o3: "Click Export PNG",
+    note1: "Remote images need CORS to appear in the image. Everything runs locally.", building: "Building image…",
+    tooTall: "Content is long — resolution was reduced to fit the image size limit", exportFail: "Image export failed" },
+});
+
+marked.setOptions({ gfm: true });
+const src = document.getElementById("src");
+const paper = document.getElementById("paper");
+const themeSel = document.getElementById("theme");
+const widthSel = document.getElementById("width");
+
+function applyStyle() {
+  const dark = themeSel.value === "dark";
+  paper.style.width = widthSel.value + "px";
+  paper.style.padding = "30px 34px";
+  paper.style.boxSizing = "border-box";
+  paper.style.background = dark ? "#0d1117" : "#ffffff";
+  paper.style.color = dark ? "#e6edf3" : "#1a1a1a";
+  paper.style.borderRadius = "0";
+}
+function render() { paper.innerHTML = DOMPurify.sanitize(marked.parse(src.value || "")); applyStyle(); }
+src.addEventListener("input", render);
+themeSel.addEventListener("change", applyStyle);
+widthSel.addEventListener("change", applyStyle);
+
+const MAX_CANVAS_PX = 16384; // Chromium per-side <canvas> limit; exceeding it -> blank / null blob
+document.getElementById("exp").addEventListener("click", async () => {
+  const btn = document.getElementById("exp");
+  btn.disabled = true;
+  FT.showToast(FT.t("building"));
+  try {
+    applyStyle();
+    const bg = themeSel.value === "dark" ? "#0d1117" : "#ffffff";
+    const w = paper.offsetWidth, h = paper.scrollHeight;
+    // long markdown can produce a very tall image; clamp the scale so width*scale / height*scale
+    // stay within the canvas limit instead of silently failing (toBlob -> null).
+    let scale = Math.min(2, MAX_CANVAS_PX / w, MAX_CANVAS_PX / h);
+    if (scale < 2) FT.showToast(FT.t("tooTall"), "error");
+    const canvas = await html2canvas(paper, {
+      scale, useCORS: true, backgroundColor: bg,
+      width: w, height: h, windowWidth: w, windowHeight: h,
+    });
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+    if (!blob) throw new Error(FT.t("exportFail"));
+    FT.downloadBlob(blob, "markdown.png");
+  } catch (e) {
+    FT.showToast((FT.t("exportFail")) + ": " + (e.message || e), "error");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+src.value = "# 标题\n\n把 **Markdown** 一键变成图片，方便分享。\n\n- 支持列表\n- 支持 `代码`\n- 支持表格\n\n> 一切都在浏览器本地完成。";
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF 文字提取 · 文件工具箱</title>
+<meta name="description" content="提取 PDF 中的文字，扫描件可用 OCR 识别（支持中英文）。纯浏览器本地运行，不上传。">
+<link rel="stylesheet" href="../assets/shared.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">PDF 文字提取</h1>
+      <p><span data-i18n="subtitle">提取文字 · 扫描件 OCR</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="work">
+    <aside class="panel settings">
+      <h3 data-i18n="settings">转换设置</h3>
+      <div class="dropzone" id="dropzone">
+        <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4" stroke-linecap="round"/></svg></div>
+        <h4 data-i18n="@dropHere">拖拽文件到这里</h4>
+        <p data-i18n="@orClick">或点击选择文件</p>
+        <button class="btn" data-choose data-i18n="@choose">选择文件</button>
+        <div class="formats"><span>PDF</span></div>
+      </div>
+      <div id="fileName" class="fi-meta" style="margin-top:10px"></div>
+      <label class="check-row"><input type="checkbox" id="ocr"><span data-i18n="useOcr">扫描件使用 OCR（较慢）</span></label>
+      <label class="field" data-i18n="ocrLang">OCR 语言</label>
+      <select id="lang"><option value="chi_sim+eng">中文 + 英文</option><option value="eng">English</option><option value="chi_sim">中文</option></select>
+      <div class="action-row">
+        <button class="btn primary" id="run" disabled data-i18n="@start">开始提取</button>
+        <button class="btn ghost" id="reset" data-i18n="@reset">重置</button>
+      </div>
+    </aside>
+
+    <section class="panel results">
+      <div class="filelist-header">
+        <h3 data-i18n="result">提取结果</h3>
+        <div>
+          <button class="btn small" id="copy" disabled data-i18n="@copy">复制</button>
+          <button class="btn small primary" id="dl" disabled data-i18n="dlTxt">下载 .txt</button>
+        </div>
+      </div>
+      <div id="status" class="fi-meta" style="margin-bottom:8px"></div>
+      <textarea id="out" readonly style="min-height:340px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.6" data-i18n-ph="placeholder"></textarea>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">提取 PDF 中可选中的文字</li>
+        <li data-i18n="f2">扫描件可用 OCR 识别（中英文）</li>
+        <li data-i18n="f3">复制或下载为 .txt</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">从 PDF 摘录文字内容</li>
+        <li data-i18n="s2">把扫描资料转成可编辑文字</li>
+        <li data-i18n="s3">把 PDF 内容喂给 AI</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">选择或拖入 PDF</li>
+        <li data-i18n="o2">扫描件勾选 OCR 并选语言</li>
+        <li data-i18n="o3">点击开始提取</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">OCR 首次会下载语言包（数 MB），处理较慢。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script type="module">
+import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs";
+const PDFJS_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168";
+// Load the worker via a same-origin blob (some browsers block a cross-origin top-level worker
+// script); the blob then imports the cross-origin CDN worker, which is allowed.
+pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(
+  new Blob([`import "${PDFJS_BASE}/build/pdf.worker.min.mjs";`], { type: "text/javascript" })
+);
+// cMapUrl/cMapPacked are required to decode CJK text; without them getTextContent returns
+// empty/garbled for many Chinese PDFs (the "提取失败" the user hit).
+window.PDFJS_OPTS = { cMapUrl: `${PDFJS_BASE}/cmaps/`, cMapPacked: true, standardFontDataUrl: `${PDFJS_BASE}/standard_fonts/` };
+window.pdfjsLib = pdfjsLib;
+</script>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "PDF 文字提取", subtitle: "提取文字 · 扫描件 OCR", settings: "转换设置", useOcr: "扫描件使用 OCR（较慢）", ocrLang: "OCR 语言",
+    result: "提取结果", dlTxt: "下载 .txt", placeholder: "提取的文字将显示在这里…",
+    f1: "提取 PDF 中可选中的文字", f2: "扫描件可用 OCR 识别（中英文）", f3: "复制或下载为 .txt",
+    s1: "从 PDF 摘录文字内容", s2: "把扫描资料转成可编辑文字", s3: "把 PDF 内容喂给 AI",
+    o1: "选择或拖入 PDF", o2: "扫描件勾选 OCR 并选语言", o3: "点击开始提取",
+    note1: "OCR 首次会下载语言包（数 MB），处理较慢。所有处理在浏览器本地完成。",
+    onlyPdf: "请选择 PDF 文件", extracting: "正在提取文字…", ocring: "正在 OCR 识别第 {p}/{n} 页…", loadingOcr: "正在加载 OCR 引擎…", page: "第", done: "完成" },
+  en: { title: "Extract PDF Text", subtitle: "Extract text · OCR for scans", settings: "Settings", useOcr: "Use OCR for scans (slower)", ocrLang: "OCR language",
+    result: "Result", dlTxt: "Download .txt", placeholder: "Extracted text will appear here…",
+    f1: "Extract selectable text from PDF", f2: "OCR for scans (CN/EN)", f3: "Copy or download as .txt",
+    s1: "Pull text from a PDF", s2: "Turn scans into editable text", s3: "Feed PDF content to your AI",
+    o1: "Choose or drop a PDF", o2: "Tick OCR for scans and pick a language", o3: "Click Extract",
+    note1: "OCR downloads a language pack (several MB) on first use and is slower. Everything runs locally.",
+    onlyPdf: "Please choose a PDF", extracting: "Extracting text…", ocring: "OCR page {p}/{n}…", loadingOcr: "Loading OCR engine…", page: "Page", done: "Done" },
+});
+
+const dropzone = document.getElementById("dropzone");
+const input = Object.assign(document.createElement("input"), { type: "file", accept: ".pdf,application/pdf", hidden: true });
+document.body.appendChild(input);
+const out = document.getElementById("out");
+const statusEl = document.getElementById("status");
+let file = null;
+
+FT.setupDropzone({ zone: dropzone, input, onFiles: (fs) => {
+  const f = fs.find((x) => /\.pdf$/i.test(x.name) || x.type === "application/pdf");
+  if (!f) return FT.showToast(FT.t("onlyPdf"), "error");
+  file = f; document.getElementById("fileName").textContent = f.name + " · " + FT.fmtSize(f.size);
+  document.getElementById("run").disabled = false;
+}});
+document.getElementById("reset").addEventListener("click", () => {
+  file = null; out.value = ""; statusEl.textContent = ""; document.getElementById("fileName").textContent = "";
+  document.getElementById("run").disabled = true; setOutBtns(false);
+});
+function setOutBtns(on) { document.getElementById("copy").disabled = !on; document.getElementById("dl").disabled = !on; }
+document.getElementById("copy").addEventListener("click", () => FT.copyText(out.value));
+document.getElementById("dl").addEventListener("click", () => FT.downloadText(out.value, FT.stripExt(file.name) + ".txt", "text/plain"));
+
+function waitPdfjs() { return new Promise((r) => { (function c() { window.pdfjsLib ? r(window.pdfjsLib) : setTimeout(c, 60); })(); }); }
+
+document.getElementById("run").addEventListener("click", async () => {
+  if (!file) return;
+  setOutBtns(false); out.value = ""; statusEl.textContent = FT.t("extracting");
+  const pdfjs = await waitPdfjs();
+  const useOcr = document.getElementById("ocr").checked;
+  try {
+    const buf = await FT.readAsArrayBuffer(file);
+    const pdf = await pdfjs.getDocument({ data: buf, ...(window.PDFJS_OPTS || {}) }).promise;
+    let parts = [];
+    let worker = null;
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      let text = tc.items.map((it) => it.str).join(" ").replace(/\s+\n/g, "\n").trim();
+      if (useOcr && text.replace(/\s/g, "").length < 8) {
+        if (!worker) {
+          statusEl.textContent = FT.t("loadingOcr");
+          await FT.loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js");
+          worker = await Tesseract.createWorker(document.getElementById("lang").value);
+        }
+        statusEl.textContent = FT.t("ocring").replace("{p}", p).replace("{n}", pdf.numPages);
+        const vp = page.getViewport({ scale: 2 });
+        const canvas = document.createElement("canvas");
+        canvas.width = vp.width; canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+        const { data } = await worker.recognize(canvas);
+        text = (data.text || "").trim();
+      } else {
+        statusEl.textContent = FT.t("page") + " " + p + "/" + pdf.numPages;
+      }
+      parts.push("# " + FT.t("page") + " " + p + "\n" + text);
+      out.value = parts.join("\n\n");
+    }
+    if (worker) await worker.terminate();
+    statusEl.textContent = FT.t("done");
+    setOutBtns(true);
+    FT.showToast(FT.t("@allDone"), "success");
+  } catch (e) { statusEl.textContent = ""; FT.showToast(FT.t("@failed") + ": " + (e.message || e), "error"); }
+});
+</script>
+</body>
+</html>

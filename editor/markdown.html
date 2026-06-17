@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 编辑器 · 文件工具箱</title>
+<meta name="description" content="在线 Markdown 编辑器，实时预览，支持代码高亮，导出 HTML / PDF。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">Markdown 编辑器</h1>
+      <p><span data-i18n="subtitle">实时预览 · 代码高亮 · 导出 HTML/PDF</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <button class="btn small" id="sample" data-i18n="loadSample">载入示例</button>
+    <span class="spacer"></span>
+    <span class="fi-meta" id="stats"></span>
+    <button class="btn small" id="copyHtml" data-i18n="copyHtml">复制 HTML</button>
+    <button class="btn small" id="expHtml" data-i18n="expHtml">导出 HTML</button>
+    <button class="btn small primary" id="expPdf" data-i18n="expPdf">导出 PDF</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="editArea">编辑区</div>
+      <textarea id="src" spellcheck="false"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="previewArea">预览区</div>
+      <div class="preview md-body" id="preview"></div>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">左侧编辑，右侧实时预览</li>
+        <li data-i18n="f2">支持标准 Markdown 与 GFM 表格</li>
+        <li data-i18n="f3">代码块语法高亮</li>
+        <li data-i18n="f4">一键导出 HTML / PDF，复制 HTML</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">写文档、README、博客草稿</li>
+        <li data-i18n="s2">把 Markdown 转成可分享的 HTML/PDF</li>
+        <li data-i18n="s3">整理 AI 输出的 Markdown 内容</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">在左侧输入 Markdown</li>
+        <li data-i18n="o2">右侧查看实时预览</li>
+        <li data-i18n="o3">点击导出 HTML 或 PDF</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">所有处理在本地完成，内容不会上传。导出 PDF 由浏览器渲染，复杂排版可能与预览略有差异。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: {
+    title: "Markdown 编辑器", subtitle: "实时预览 · 代码高亮 · 导出 HTML/PDF",
+    loadSample: "载入示例", copyHtml: "复制 HTML", expHtml: "导出 HTML", expPdf: "导出 PDF",
+    editArea: "编辑区", previewArea: "预览区",
+    f1: "左侧编辑，右侧实时预览", f2: "支持标准 Markdown 与 GFM 表格", f3: "代码块语法高亮", f4: "一键导出 HTML / PDF，复制 HTML",
+    s1: "写文档、README、博客草稿", s2: "把 Markdown 转成可分享的 HTML/PDF", s3: "整理 AI 输出的 Markdown 内容",
+    o1: "在左侧输入 Markdown", o2: "右侧查看实时预览", o3: "点击导出 HTML 或 PDF",
+    note1: "所有处理在本地完成，内容不会上传。导出 PDF 由浏览器渲染，复杂排版可能与预览略有差异。",
+    words: "字",
+  },
+  en: {
+    title: "Markdown Editor", subtitle: "Live preview · syntax highlight · export HTML/PDF",
+    loadSample: "Load sample", copyHtml: "Copy HTML", expHtml: "Export HTML", expPdf: "Export PDF",
+    editArea: "Editor", previewArea: "Preview",
+    f1: "Edit on the left, live preview on the right", f2: "Standard Markdown + GFM tables", f3: "Code block syntax highlighting", f4: "Export HTML / PDF, copy HTML",
+    s1: "Docs, READMEs, blog drafts", s2: "Turn Markdown into shareable HTML/PDF", s3: "Tidy up Markdown from your AI",
+    o1: "Type Markdown on the left", o2: "See the live preview on the right", o3: "Click Export HTML or PDF",
+    note1: "Everything runs locally; nothing is uploaded. PDF export is rendered by the browser, so complex layouts may differ slightly from the preview.",
+    words: "chars",
+  },
+});
+
+marked.setOptions({ gfm: true, breaks: false });
+const src = document.getElementById("src");
+const preview = document.getElementById("preview");
+const stats = document.getElementById("stats");
+
+const SAMPLE = `# 欢迎使用 Markdown 编辑器
+
+在**左侧**编辑，右侧实时预览。
+
+## 功能特性
+- 实时预览
+- 支持标准 Markdown 语法
+- 支持代码高亮
+
+## 示例代码
+\`\`\`javascript
+function hello() {
+  console.log("Hello, World!");
+}
+\`\`\`
+
+## 表格示例
+| 功能 | 状态 |
+| --- | --- |
+| 预览 | ✅ |
+| 导出 | ✅ |
+
+> 引用：一切都在你的浏览器里完成。
+
+**粗体** *斜体* ~~删除线~~ [链接](https://example.com)
+`;
+
+function render() {
+  const md = src.value;
+  const html = DOMPurify.sanitize(marked.parse(md));
+  preview.innerHTML = html;
+  preview.querySelectorAll("pre code").forEach((el) => { try { hljs.highlightElement(el); } catch (e) {} });
+  stats.textContent = md.length + " " + FT.t("words");
+}
+src.addEventListener("input", render);
+document.getElementById("sample").addEventListener("click", () => { src.value = SAMPLE; render(); });
+document.addEventListener("ft:langchange", () => { stats.textContent = src.value.length + " " + FT.t("words"); });
+
+function fullHtml() {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>document</title>
+<style>body{max-width:820px;margin:40px auto;padding:0 20px;font-family:-apple-system,Segoe UI,Roboto,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;color:#1a1a1a}
+pre{background:#f6f8fa;padding:14px;border-radius:8px;overflow:auto}code{background:#f0f1f3;padding:2px 5px;border-radius:4px;font-family:Consolas,Menlo,monospace}
+pre code{background:none;padding:0}table{border-collapse:collapse}th,td{border:1px solid #ddd;padding:6px 10px}blockquote{border-left:4px solid #ddd;margin:0;padding-left:14px;color:#666}img{max-width:100%}</style>
+</head><body>${preview.innerHTML}</body></html>`;
+}
+document.getElementById("copyHtml").addEventListener("click", () => FT.copyText(preview.innerHTML));
+document.getElementById("expHtml").addEventListener("click", () => FT.downloadText(fullHtml(), "document.html", "text/html"));
+document.getElementById("expPdf").addEventListener("click", () => {
+  const el = document.createElement("div");
+  el.className = "md-body"; el.style.cssText = "max-width:760px;margin:0 auto;padding:24px;color:#111;background:#fff";
+  el.innerHTML = preview.innerHTML;
+  html2pdf().set({ margin: 10, filename: "document.pdf", image: { type: "jpeg", quality: 0.98 }, html2canvas: { scale: 3, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: "a4" } }).from(el).save();
+});
+
+src.value = SAMPLE;
+render();
+</script>
+</body>
+</html>

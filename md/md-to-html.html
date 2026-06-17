@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 转 HTML · 文件工具箱</title>
+<meta name="description" content="把 Markdown 转换为 HTML，可输出片段或完整 HTML 文档，支持预览、复制与下载。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">Markdown 转 HTML</h1>
+      <p><span data-i18n="subtitle">片段或完整 HTML 文档</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <label class="check-row" style="margin:0"><input type="checkbox" id="full"><span data-i18n="fullDoc">完整 HTML 文档</span></label>
+    <span class="spacer"></span>
+    <button class="btn small" id="toggle" data-i18n="showPreview">查看预览</button>
+    <button class="btn small" id="copy" data-i18n="@copy">复制</button>
+    <button class="btn small primary" id="dl" data-i18n="@download">下载</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="inMd">Markdown 输入</div>
+      <textarea id="src" spellcheck="false"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head"><span id="outLabel" data-i18n="outHtml">HTML 输出</span></div>
+      <textarea id="out" class="" spellcheck="false" readonly style="flex:1;border:none;background:transparent;padding:14px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.6;resize:none"></textarea>
+      <div class="preview md-body" id="preview" style="display:none"></div>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">标准 Markdown + GFM 表格</li>
+        <li data-i18n="f2">可输出片段或完整 HTML 文档</li>
+        <li data-i18n="f3">预览、复制、下载</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把 Markdown 内容嵌入网页</li>
+        <li data-i18n="s2">生成可分享的 HTML 文件</li>
+        <li data-i18n="s3">把 AI 输出转为网页代码</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">左侧输入 Markdown</li>
+        <li data-i18n="o2">右侧得到 HTML 代码</li>
+        <li data-i18n="o3">复制或下载</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">输出 HTML 已做安全过滤（移除脚本等危险标签）。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "Markdown 转 HTML", subtitle: "片段或完整 HTML 文档", fullDoc: "完整 HTML 文档",
+    showPreview: "查看预览", showCode: "查看源码", inMd: "Markdown 输入", outHtml: "HTML 输出",
+    f1: "标准 Markdown + GFM 表格", f2: "可输出片段或完整 HTML 文档", f3: "预览、复制、下载",
+    s1: "把 Markdown 内容嵌入网页", s2: "生成可分享的 HTML 文件", s3: "把 AI 输出转为网页代码",
+    o1: "左侧输入 Markdown", o2: "右侧得到 HTML 代码", o3: "复制或下载",
+    note1: "输出 HTML 已做安全过滤（移除脚本等危险标签）。所有处理在浏览器本地完成。", placeholder: "在此粘贴或输入 Markdown…" },
+  en: { title: "Markdown to HTML", subtitle: "Fragment or full HTML document", fullDoc: "Full HTML document",
+    showPreview: "Show preview", showCode: "Show source", inMd: "Markdown input", outHtml: "HTML output",
+    f1: "Standard Markdown + GFM tables", f2: "Output a fragment or a full HTML doc", f3: "Preview, copy, download",
+    s1: "Embed Markdown content into a page", s2: "Generate a shareable HTML file", s3: "Turn AI output into web code",
+    o1: "Type Markdown on the left", o2: "Get HTML code on the right", o3: "Copy or download",
+    note1: "Output HTML is sanitized (scripts and dangerous tags removed). Everything runs locally.", placeholder: "Paste or type Markdown here…" },
+});
+
+marked.setOptions({ gfm: true });
+const src = document.getElementById("src");
+const out = document.getElementById("out");
+const preview = document.getElementById("preview");
+let showingPreview = false;
+
+function wrapFull(body) {
+  return `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<title>document</title>\n<style>body{max-width:820px;margin:40px auto;padding:0 20px;font-family:-apple-system,Segoe UI,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}pre{background:#f6f8fa;padding:14px;border-radius:8px;overflow:auto}code{background:#f0f1f3;padding:2px 5px;border-radius:4px}pre code{background:none;padding:0}table{border-collapse:collapse}th,td{border:1px solid #ddd;padding:6px 10px}img{max-width:100%}</style>\n</head>\n<body>\n${body}\n</body>\n</html>`;
+}
+function build() {
+  const frag = DOMPurify.sanitize(marked.parse(src.value || ""));
+  const html = document.getElementById("full").checked ? wrapFull(frag) : frag;
+  out.value = html;
+  preview.innerHTML = frag;
+  return html;
+}
+src.addEventListener("input", build);
+document.getElementById("full").addEventListener("change", build);
+document.getElementById("toggle").addEventListener("click", (e) => {
+  showingPreview = !showingPreview;
+  out.style.display = showingPreview ? "none" : "block";
+  preview.style.display = showingPreview ? "block" : "none";
+  e.target.textContent = FT.t(showingPreview ? "showCode" : "showPreview");
+});
+document.getElementById("copy").addEventListener("click", () => FT.copyText(out.value));
+document.getElementById("dl").addEventListener("click", () => FT.downloadText(build(), "converted.html", "text/html"));
+document.addEventListener("ft:langchange", () => { src.placeholder = FT.t("placeholder"); });
+
+src.placeholder = FT.t("placeholder");
+src.value = "# 标题\n\n这是一段 **Markdown** 文本。\n\n- 列表项 1\n- 列表项 2\n\n| 列A | 列B |\n| --- | --- |\n| 1 | 2 |";
+build();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/index.html</loc><priority>1.0</priority></url>
+  <url><loc>/editor/markdown.html</loc><priority>0.8</priority></url>
+  <url><loc>/editor/mermaid.html</loc><priority>0.8</priority></url>
+  <url><loc>/editor/mindmap.html</loc><priority>0.8</priority></url>
+  <url><loc>/pdf/image-to-pdf.html</loc><priority>0.8</priority></url>
+  <url><loc>/pdf/text-to-pdf.html</loc><priority>0.8</priority></url>
+  <url><loc>/pdf/pdf-to-image.html</loc><priority>0.8</priority></url>
+  <url><loc>/pdf/pdf-merge.html</loc><priority>0.8</priority></url>
+  <url><loc>/pdf/pdf-encrypt.html</loc><priority>0.8</priority></url>
+  <url><loc>/pdf/pdf-unlock.html</loc><priority>0.8</priority></url>
+  <url><loc>/pdf/pdf-extract-text.html</loc><priority>0.8</priority></url>
+  <url><loc>/pdf/epub-to-html.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/md-to-html.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/html-to-md.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/md-to-pdf.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/html-to-pdf.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/md-to-word.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/md-to-image.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/word-to-md.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/excel-to-md.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/pdf-to-md.html</loc><priority>0.8</priority></url>
+  <url><loc>/md/epub-to-md.html</loc><priority>0.8</priority></url>
+</urlset>

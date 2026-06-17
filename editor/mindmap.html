@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>思维导图编辑器 · 文件工具箱</title>
+<meta name="description" content="用 Markdown 写思维导图，实时渲染脑图，导出 SVG / PNG。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/markmap-view@0.17.0/dist/browser/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.17.0/dist/browser/index.iife.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">思维导图编辑器</h1>
+      <p><span data-i18n="subtitle">Markdown 转脑图 · 导出 SVG/PNG</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <button class="btn small" id="sample" data-i18n="loadSample">载入示例</button>
+    <button class="btn small" id="fit" data-i18n="fit">适应窗口</button>
+    <label class="field" style="margin:0" data-i18n="palette">配色</label>
+    <select id="palette">
+      <option value="vivid" data-i18n="pVivid">明亮彩色</option>
+      <option value="blue" data-i18n="pBlue">蓝色系</option>
+      <option value="warm" data-i18n="pWarm">暖色系</option>
+      <option value="cool" data-i18n="pCool">冷色系</option>
+      <option value="purple" data-i18n="pPurple">紫粉系</option>
+      <option value="mono" data-i18n="pMono">简约灰</option>
+    </select>
+    <label class="field" style="margin:0" data-i18n="bgTheme">背景</label>
+    <select id="theme">
+      <option value="light" data-i18n="tLight">浅色</option>
+      <option value="dark" data-i18n="tDark">深色</option>
+      <option value="navy" data-i18n="tNavy">藏青</option>
+    </select>
+    <label class="field" style="margin:0" data-i18n="fontSize">字号</label>
+    <select id="fontSize"><option value="14">14</option><option value="16" selected>16</option><option value="18">18</option><option value="20">20</option></select>
+    <span class="spacer"></span>
+    <label class="field" style="margin:0" data-i18n="quality">清晰度</label>
+    <select id="scale"><option value="2">2x</option><option value="3" selected>3x</option><option value="4">4x</option></select>
+    <button class="btn small" id="expSvg" data-i18n="expSvg">导出 SVG</button>
+    <button class="btn small primary" id="expPng" data-i18n="expPng">导出 PNG</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="editArea">编辑区 (Markdown)</div>
+      <textarea id="src" spellcheck="false"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="previewArea">预览区</div>
+      <div class="preview" id="preview" style="padding:0;transition:background .2s"><svg id="mm" style="width:100%;height:520px;display:block"></svg></div>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1"># 一级标题为中心主题</li>
+        <li data-i18n="f2">## / ### 标题与 - 列表自动成分支</li>
+        <li data-i18n="f3">导出 SVG / PNG</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">项目规划、学习笔记</li>
+        <li data-i18n="s2">知识梳理与头脑风暴</li>
+        <li data-i18n="s3">把大纲快速变成脑图</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">用 Markdown 写大纲</li>
+        <li data-i18n="o2">右侧自动生成脑图</li>
+        <li data-i18n="o3">导出 SVG 或 PNG</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">使用 # 标题层级和 - 列表组织内容。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: {
+    title: "思维导图编辑器", subtitle: "Markdown 转脑图 · 导出 SVG/PNG",
+    loadSample: "载入示例", fit: "适应窗口", expSvg: "导出 SVG", expPng: "导出 PNG",
+    editArea: "编辑区 (Markdown)", previewArea: "预览区",
+    palette: "配色", pVivid: "明亮彩色", pBlue: "蓝色系", pWarm: "暖色系", pCool: "冷色系", pPurple: "紫粉系", pMono: "简约灰",
+    bgTheme: "背景", tLight: "浅色", tDark: "深色", tNavy: "藏青", fontSize: "字号", quality: "清晰度",
+    f1: "# 一级标题为中心主题", f2: "## / ### 标题与 - 列表自动成分支", f3: "多种配色 / 背景，导出高清 SVG·PNG",
+    s1: "项目规划、学习笔记", s2: "知识梳理与头脑风暴", s3: "把大纲快速变成脑图",
+    o1: "用 Markdown 写大纲", o2: "选择配色/背景/字号", o3: "导出 SVG 或高清 PNG",
+    note1: "使用 # 标题层级和 - 列表组织内容。可选配色与背景，导出 PNG 支持 2x/3x/4x 高清。所有处理在浏览器本地完成。",
+  },
+  en: {
+    title: "Mind Map Editor", subtitle: "Markdown to mind map · export SVG/PNG",
+    loadSample: "Load sample", fit: "Fit", expSvg: "Export SVG", expPng: "Export PNG",
+    editArea: "Editor (Markdown)", previewArea: "Preview",
+    palette: "Palette", pVivid: "Vivid", pBlue: "Blue", pWarm: "Warm", pCool: "Cool", pPurple: "Purple", pMono: "Mono",
+    bgTheme: "Background", tLight: "Light", tDark: "Dark", tNavy: "Navy", fontSize: "Font", quality: "Quality",
+    f1: "# H1 becomes the central topic", f2: "## / ### headings and - lists become branches", f3: "Palettes / backgrounds, export crisp SVG·PNG",
+    s1: "Project planning, study notes", s2: "Knowledge mapping & brainstorming", s3: "Turn an outline into a map fast",
+    o1: "Write an outline in Markdown", o2: "Pick palette/background/font", o3: "Export SVG or high-res PNG",
+    note1: "Use # heading levels and - lists. Choose palette and background; PNG export supports 2x/3x/4x. Everything runs locally.",
+  },
+});
+
+const SAMPLE = `# 项目开发规划
+## 需求分析
+- 用户调研
+  - 问卷调查
+  - 用户访谈
+- 需求文档
+  - 功能需求
+  - 非功能需求
+## 设计阶段
+- UI/UX 设计
+- 架构设计
+  - 系统架构
+  - 数据库设计
+## 开发实施
+- 前端开发
+- 后端开发
+## 上线部署
+- 环境准备
+- 部署发布`;
+
+const PALETTES = {
+  vivid: ["#2563eb", "#16a34a", "#ea580c", "#db2777", "#7c3aed", "#0891b2", "#ca8a04", "#dc2626"],
+  blue: ["#1d4ed8", "#2563eb", "#3b82f6", "#0ea5e9", "#0891b2", "#0284c7"],
+  warm: ["#b91c1c", "#dc2626", "#ea580c", "#f59e0b", "#d97706", "#f97316"],
+  cool: ["#065f46", "#0d9488", "#0891b2", "#2563eb", "#6366f1", "#14b8a6"],
+  purple: ["#6d28d9", "#7c3aed", "#9333ea", "#a855f7", "#c026d3", "#db2777"],
+  mono: ["#334155", "#475569", "#64748b", "#94a3b8"],
+};
+const THEMES = { light: { bg: "#ffffff", text: "#1f2937" }, dark: { bg: "#0d1117", text: "#e6edf3" }, navy: { bg: "#0c1840", text: "#dbe7ff" } };
+
+const src = document.getElementById("src");
+const svgEl = document.getElementById("mm");
+const previewBox = document.getElementById("preview");
+const paletteSel = document.getElementById("palette");
+const themeSel = document.getElementById("theme");
+const fontSel = document.getElementById("fontSize");
+let mm = null, transformer = null, timer = null;
+
+function waitLibs() {
+  return new Promise((r) => { (function c() {
+    (window.markmap && window.markmap.Transformer && window.markmap.Markmap) ? r(window.markmap) : setTimeout(c, 50);
+  })(); });
+}
+function curTheme() { return THEMES[themeSel.value] || THEMES.light; }
+function colorFn() {
+  const pal = PALETTES[paletteSel.value] || PALETTES.vivid;
+  const scale = d3.scaleOrdinal(pal);
+  return (node) => {
+    const s = (node && node.state) || {};
+    const key = s.path != null ? String(s.path).split(".").slice(0, 2).join(".") : String(s.id || 0);
+    return scale(key);
+  };
+}
+// The font-size rule must live in a persistent <head> stylesheet present BEFORE Markmap.create:
+// markmap measures each node's width/height from the live foreignObject, so the rule has to be
+// in effect during that measurement or the box is sized for the old font and the last characters
+// get clipped ("丢字"). Crucially it must NOT be scoped to #mm — markmap does its measuring in an
+// element that is NOT under #mm at create time, so an #mm-scoped rule never matches during layout
+// (verified with a headless preview screenshot). A global descendant selector matches everywhere
+// markmap measures, keeping measurement and display at the same font size.
+let headStyle = null;
+function styleText() {
+  const th = curTheme(), fs = fontSel.value;
+  if (!headStyle) { headStyle = document.createElement("style"); document.head.appendChild(headStyle); }
+  headStyle.textContent =
+    `.markmap-foreign,.markmap-foreign div{color:${th.text}!important;font-weight:500}` +
+    `.markmap-foreign,.markmap-foreign div{font-size:${fs}px!important;line-height:1.35}`;
+  previewBox.style.background = th.bg;
+}
+async function render() {
+  const lib = await waitLibs();
+  if (!transformer) transformer = new lib.Transformer();
+  const { root } = transformer.transform(src.value || "# ");
+  svgEl.innerHTML = "";
+  styleText();
+  mm = lib.Markmap.create(svgEl, { duration: 200, spacingVertical: 10, paddingX: 12, color: colorFn() }, root);
+  mm.fit();
+}
+src.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(render, 350); });
+document.getElementById("sample").addEventListener("click", () => { src.value = SAMPLE; render(); });
+document.getElementById("fit").addEventListener("click", () => mm && mm.fit());
+paletteSel.addEventListener("change", render);
+themeSel.addEventListener("change", render);
+fontSel.addEventListener("change", render);
+
+document.getElementById("expSvg").addEventListener("click", () => {
+  FT.downloadBlob(FT.svgString(svgEl, { bg: curTheme().bg }), "mindmap.svg");
+});
+document.getElementById("expPng").addEventListener("click", async () => {
+  try {
+    const blob = await FT.svgToPng(svgEl, { scale: +document.getElementById("scale").value, bg: curTheme().bg, pad: 24 });
+    FT.downloadBlob(blob, "mindmap.png");
+  } catch (e) { FT.showToast("PNG " + (e.message || e), "error"); }
+});
+
+src.value = SAMPLE;
+render();
+</script>
+</body>
+</html>

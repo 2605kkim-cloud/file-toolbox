@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mermaid 流程图编辑器 · 文件工具箱</title>
+<meta name="description" content="在线 Mermaid 编辑器，实时预览流程图、时序图、甘特图、类图、饼图、ER 图，导出 SVG / PNG。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">Mermaid 流程图编辑器</h1>
+      <p><span data-i18n="subtitle">实时预览 · 导出 SVG/PNG</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <label class="field" style="margin:0" data-i18n="template">示例模板</label>
+    <select id="tpl">
+      <option value="flow" data-i18n="tFlow">流程图</option>
+      <option value="seq" data-i18n="tSeq">时序图</option>
+      <option value="gantt" data-i18n="tGantt">甘特图</option>
+      <option value="class" data-i18n="tClass">类图</option>
+      <option value="pie" data-i18n="tPie">饼图</option>
+      <option value="er" data-i18n="tEr">ER 图</option>
+    </select>
+    <label class="field" style="margin:0" data-i18n="chartTheme">图表主题</label>
+    <select id="ctheme">
+      <option value="default" data-i18n="thDefault">默认</option>
+      <option value="dark" data-i18n="thDark" selected>深色</option>
+      <option value="forest" data-i18n="thForest">森林</option>
+      <option value="neutral" data-i18n="thNeutral">中性</option>
+      <option value="base" data-i18n="thBase">基础</option>
+    </select>
+    <span class="spacer"></span>
+    <label class="field" style="margin:0" data-i18n="quality">清晰度</label>
+    <select id="scale"><option value="2">2x</option><option value="3" selected>3x</option><option value="4">4x</option></select>
+    <button class="btn small" id="expSvg" data-i18n="expSvg">导出 SVG</button>
+    <button class="btn small primary" id="expPng" data-i18n="expPng">导出 PNG</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="editArea">编辑区</div>
+      <textarea id="src" spellcheck="false"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="previewArea">预览区</div>
+      <div class="preview" id="preview" style="display:flex;align-items:center;justify-content:center"></div>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">实时渲染 Mermaid 图表</li>
+        <li data-i18n="f2">内置 6 种常用图表模板</li>
+        <li data-i18n="f3">导出 SVG / PNG</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">画流程图、架构图、时序图</li>
+        <li data-i18n="s2">文档/PPT 配图</li>
+        <li data-i18n="s3">把 AI 生成的 Mermaid 代码渲染出图</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">选择模板或直接输入代码</li>
+        <li data-i18n="o2">右侧实时查看效果</li>
+        <li data-i18n="o3">导出 SVG 或 PNG</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">渲染在本地完成，代码不会上传。语法错误时预览区会提示，请参考 Mermaid 官方文档调整。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
+// htmlLabels:false makes Mermaid render label text as native <text> instead of <foreignObject>.
+// foreignObject does NOT reliably rasterize when an SVG is drawn to <canvas> (blank text on
+// Firefox/Safari and some Chromium builds), which caused exported PNGs to lose all their labels.
+mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "loose", htmlLabels: false, flowchart: { htmlLabels: false } });
+window.__mermaid = mermaid;
+</script>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: {
+    title: "Mermaid 流程图编辑器", subtitle: "实时预览 · 导出 SVG/PNG", template: "示例模板",
+    tFlow: "流程图", tSeq: "时序图", tGantt: "甘特图", tClass: "类图", tPie: "饼图", tEr: "ER 图",
+    expSvg: "导出 SVG", expPng: "导出 PNG", editArea: "编辑区", previewArea: "预览区",
+    chartTheme: "图表主题", thDefault: "默认", thDark: "深色", thForest: "森林", thNeutral: "中性", thBase: "基础", quality: "清晰度",
+    f1: "实时渲染 Mermaid 图表", f2: "内置 6 种常用图表模板", f3: "导出 SVG / PNG",
+    s1: "画流程图、架构图、时序图", s2: "文档/PPT 配图", s3: "把 AI 生成的 Mermaid 代码渲染出图",
+    o1: "选择模板或直接输入代码", o2: "右侧实时查看效果", o3: "导出 SVG 或 PNG",
+    note1: "渲染在本地完成，代码不会上传。语法错误时预览区会提示，请参考 Mermaid 官方文档调整。",
+    errTitle: "语法错误",
+  },
+  en: {
+    title: "Mermaid Editor", subtitle: "Live preview · export SVG/PNG", template: "Templates",
+    tFlow: "Flowchart", tSeq: "Sequence", tGantt: "Gantt", tClass: "Class", tPie: "Pie", tEr: "ER",
+    expSvg: "Export SVG", expPng: "Export PNG", editArea: "Editor", previewArea: "Preview",
+    chartTheme: "Chart theme", thDefault: "Default", thDark: "Dark", thForest: "Forest", thNeutral: "Neutral", thBase: "Base", quality: "Quality",
+    f1: "Live Mermaid rendering", f2: "6 built-in diagram templates", f3: "Export SVG / PNG",
+    s1: "Flowcharts, architecture, sequences", s2: "Diagrams for docs/slides", s3: "Render Mermaid code from your AI",
+    o1: "Pick a template or type code", o2: "See the live result on the right", o3: "Export SVG or PNG",
+    note1: "Rendering runs locally; code is never uploaded. Syntax errors show in the preview — see the Mermaid docs to fix.",
+    errTitle: "Syntax error",
+  },
+});
+
+const TPL = {
+  flow: `flowchart TD\n    A[开始] --> B{判断条件}\n    B -->|是| C[执行操作1]\n    B -->|否| D[执行操作2]\n    C --> E[结束]\n    D --> E`,
+  seq: `sequenceDiagram\n    participant 用户\n    participant 前端\n    participant 后端\n    用户->>前端: 输入信息\n    前端->>后端: 提交请求\n    后端-->>前端: 返回结果\n    前端-->>用户: 展示`,
+  gantt: `gantt\n    title 项目计划\n    dateFormat YYYY-MM-DD\n    section 设计\n    需求分析 :a1, 2026-01-01, 7d\n    原型设计 :a2, after a1, 5d\n    section 开发\n    编码 :2026-01-15, 14d`,
+  class: `classDiagram\n    class Animal {\n      +String name\n      +eat()\n    }\n    class Dog {\n      +bark()\n    }\n    Animal <|-- Dog`,
+  pie: `pie title 占比\n    "A" : 40\n    "B" : 35\n    "C" : 25`,
+  er: `erDiagram\n    USER ||--o{ ORDER : places\n    ORDER ||--|{ ITEM : contains\n    USER { string name }\n    ORDER { int id }`,
+};
+
+const src = document.getElementById("src");
+const preview = document.getElementById("preview");
+let timer = null, lastSvg = "";
+
+const cthemeSel = document.getElementById("ctheme");
+function waitMermaid() { return new Promise((r) => { (function c() { window.__mermaid ? r(window.__mermaid) : setTimeout(c, 50); })(); }); }
+function themeBg() { return cthemeSel.value === "dark" ? "#0c1840" : "#ffffff"; }
+
+async function render() {
+  const mermaid = await waitMermaid();
+  mermaid.initialize({ startOnLoad: false, theme: cthemeSel.value, securityLevel: "loose", htmlLabels: false, flowchart: { htmlLabels: false } });
+  const code = src.value.trim();
+  if (!code) { preview.innerHTML = ""; return; }
+  try {
+    const { svg } = await mermaid.render("g" + Date.now(), code);
+    preview.innerHTML = svg; lastSvg = svg;
+    preview.style.background = themeBg();
+    preview.style.borderRadius = "8px";
+    const s = preview.querySelector("svg"); if (s) { s.style.maxWidth = "100%"; s.style.height = "auto"; }
+  } catch (e) {
+    preview.style.background = "";
+    preview.innerHTML = `<div style="color:var(--danger);text-align:center;padding:20px"><b>${FT.t("errTitle")}</b><br><small style="color:var(--text-faint)">${FT.escapeHtml((e && e.message) || e)}</small></div>`;
+  }
+}
+src.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(render, 350); });
+document.getElementById("tpl").addEventListener("change", (e) => { src.value = TPL[e.target.value]; render(); });
+cthemeSel.addEventListener("change", render);
+
+document.getElementById("expSvg").addEventListener("click", () => {
+  const svgEl = preview.querySelector("svg"); if (!svgEl) return FT.showToast(FT.t("errTitle"), "error");
+  FT.downloadBlob(FT.svgString(svgEl, { bg: themeBg() }), "mermaid.svg");
+});
+document.getElementById("expPng").addEventListener("click", async () => {
+  const svgEl = preview.querySelector("svg"); if (!svgEl) return FT.showToast(FT.t("errTitle"), "error");
+  try {
+    const blob = await FT.svgToPng(svgEl, { scale: +document.getElementById("scale").value, bg: themeBg(), pad: 20 });
+    FT.downloadBlob(blob, "mermaid.png");
+  } catch (e) { FT.showToast("PNG " + (e.message || e), "error"); }
+});
+
+src.value = TPL.flow;
+render();
+</script>
+</body>
+</html>

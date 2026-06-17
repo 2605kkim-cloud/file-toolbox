@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 转 Word · 文件工具箱</title>
+<meta name="description" content="把 Markdown 转换为 Word(.docx) 文档，兼容 Word / WPS / LibreOffice。纯浏览器本地运行。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<!-- shim: turbodocx browser bundle references Node's `global` -->
+<script>window.global = window.global || window;</script>
+<script src="https://cdn.jsdelivr.net/npm/@turbodocx/html-to-docx@1.21.0/dist/html-to-docx.browser.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">Markdown 转 Word</h1>
+      <p><span data-i18n="subtitle">导出 .docx 文档</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar panel">
+    <span class="spacer"></span>
+    <button class="btn small primary" id="exp" data-i18n="expDocx">导出 Word (.docx)</button>
+  </div>
+
+  <div class="split">
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="inMd">Markdown 输入</div>
+      <textarea id="src" spellcheck="false"></textarea>
+    </section>
+    <section class="panel pane">
+      <div class="pane-head" data-i18n="previewArea">预览区</div>
+      <div class="preview md-body" id="preview"></div>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">Markdown 转标准 .docx</li>
+        <li data-i18n="f2">兼容 Word / WPS / LibreOffice</li>
+        <li data-i18n="f3">支持标题、列表、表格</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">把笔记/文档转成 Word 提交</li>
+        <li data-i18n="s2">把 AI 输出整理成 Word</li>
+        <li data-i18n="s3">生成可二次编辑的文档</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">输入或粘贴 Markdown</li>
+        <li data-i18n="o2">右侧查看预览</li>
+        <li data-i18n="o3">点击导出 Word</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">网络图片需可跨域访问才会嵌入；复杂排版可能简化。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: { title: "Markdown 转 Word", subtitle: "导出 .docx 文档", expDocx: "导出 Word (.docx)",
+    inMd: "Markdown 输入", previewArea: "预览区",
+    f1: "Markdown 转标准 .docx", f2: "兼容 Word / WPS / LibreOffice", f3: "支持标题、列表、表格",
+    s1: "把笔记/文档转成 Word 提交", s2: "把 AI 输出整理成 Word", s3: "生成可二次编辑的文档",
+    o1: "输入或粘贴 Markdown", o2: "右侧查看预览", o3: "点击导出 Word",
+    note1: "网络图片需可跨域访问才会嵌入；复杂排版可能简化。所有处理在浏览器本地完成。",
+    building: "正在生成 Word…", libErr: "组件尚未加载完成，请稍候重试" },
+  en: { title: "Markdown to Word", subtitle: "Export .docx document", expDocx: "Export Word (.docx)",
+    inMd: "Markdown input", previewArea: "Preview",
+    f1: "Markdown to standard .docx", f2: "Works in Word / WPS / LibreOffice", f3: "Headings, lists, tables",
+    s1: "Hand in notes/docs as Word", s2: "Tidy AI output into Word", s3: "Create editable documents",
+    o1: "Type or paste Markdown", o2: "Check the preview on the right", o3: "Click Export Word",
+    note1: "Remote images must be CORS-accessible to embed; complex layouts may be simplified. Everything runs locally.",
+    building: "Building Word…", libErr: "Library still loading, please retry" },
+});
+
+marked.setOptions({ gfm: true });
+const src = document.getElementById("src");
+const preview = document.getElementById("preview");
+function render() { preview.innerHTML = DOMPurify.sanitize(marked.parse(src.value || "")); }
+src.addEventListener("input", render);
+
+function getLib() { return window.HTMLToDOCX && (window.HTMLToDOCX.default || window.HTMLToDOCX); }
+document.getElementById("exp").addEventListener("click", async () => {
+  const H2D = getLib();
+  if (typeof H2D !== "function") return FT.showToast(FT.t("libErr"), "error");
+  FT.showToast(FT.t("building"));
+  const body = DOMPurify.sanitize(marked.parse(src.value || ""));
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${body}</body></html>`;
+  try {
+    const blob = await H2D(html, null, { table: { row: { cantSplit: true } }, footer: false, pageNumber: false });
+    FT.downloadBlob(blob, "document.docx");
+    FT.showToast(FT.t("@allDone"), "success");
+  } catch (e) { FT.showToast(FT.t("@failed") + ": " + (e.message || e), "error"); }
+});
+
+src.value = "# 文档标题\n\n这是 **Markdown 转 Word** 示例。\n\n## 小节\n- 项目一\n- 项目二\n\n| 名称 | 值 |\n| --- | --- |\n| A | 1 |\n| B | 2 |";
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图片转 PDF · 文件工具箱</title>
+<meta name="description" content="把多张图片（JPG/PNG/WEBP）合并成一个 PDF 文件，可调页面大小与边距。纯浏览器本地运行，不上传。">
+<link rel="stylesheet" href="../assets/shared.css">
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <span class="logo" data-logo></span>
+    <div class="titles">
+      <h1 data-i18n="title">图片转 PDF</h1>
+      <p><span data-i18n="subtitle">多张图片合并为 PDF</span> <span class="badge" data-i18n="@localShort">100% 本地</span></p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="lang-toggle">EN</button>
+    <a class="btn ghost" href="../index.html">← <span data-i18n="@home">返回首页</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="work">
+    <aside class="panel settings">
+      <h3 data-i18n="settings">转换设置</h3>
+      <div class="dropzone" id="dropzone">
+        <div class="icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15l-5-5L5 21" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>
+        </div>
+        <h4 data-i18n="@dropHere">拖拽文件到这里</h4>
+        <p data-i18n="@orClick">或点击选择文件</p>
+        <button class="btn" data-choose data-i18n="@choose">选择文件</button>
+        <div class="formats"><span>JPG</span><span>PNG</span><span>WEBP</span><span>GIF</span></div>
+      </div>
+
+      <label class="field" data-i18n="pageSize">页面大小</label>
+      <select id="pageSize">
+        <option value="fit" data-i18n="fitImage">跟随图片尺寸</option>
+        <option value="a4">A4</option>
+        <option value="letter">Letter</option>
+      </select>
+      <label class="field" data-i18n="orient">方向</label>
+      <select id="orient">
+        <option value="auto" data-i18n="orientAuto">自动</option>
+        <option value="p" data-i18n="orientP">纵向</option>
+        <option value="l" data-i18n="orientL">横向</option>
+      </select>
+      <label class="field"><span data-i18n="margin">页边距 (mm)</span>: <span id="marginVal">0</span></label>
+      <input type="range" id="margin" min="0" max="30" value="0">
+
+      <div class="action-row">
+        <button class="btn primary" id="run" disabled data-i18n="@start">开始转换</button>
+        <button class="btn ghost" id="reset" data-i18n="@reset">重置</button>
+      </div>
+    </aside>
+
+    <section class="panel results">
+      <div class="filelist-header">
+        <h3 data-i18n="@fileList">文件列表 <span class="count" id="cnt">0</span></h3>
+        <button class="btn small" id="clear" data-i18n="@clear">清空</button>
+      </div>
+      <ul class="filelist" id="list"></ul>
+    </section>
+  </div>
+
+  <section class="guide panel">
+    <h2 data-i18n="@usage">使用说明</h2>
+    <div class="guide-grid">
+      <div><h4 data-i18n="@features">功能特点</h4><ul>
+        <li data-i18n="f1">支持批量选择多张图片</li>
+        <li data-i18n="f2">按列表顺序排版，每张一页</li>
+        <li data-i18n="f3">可选页面大小、方向与边距</li>
+        <li data-i18n="f4">完全本地处理，速度快</li>
+      </ul></div>
+      <div><h4 data-i18n="@scenes">使用场景</h4><ul>
+        <li data-i18n="s1">扫描件/截图合并为一个 PDF</li>
+        <li data-i18n="s2">把相册图片打包成可打印文件</li>
+        <li data-i18n="s3">制作简单的图册或资料</li>
+      </ul></div>
+      <div><h4 data-i18n="@steps">操作步骤</h4><ol>
+        <li data-i18n="o1">选择或拖入图片</li>
+        <li data-i18n="o2">设置页面大小与边距</li>
+        <li data-i18n="o3">点击“开始转换”下载 PDF</li>
+      </ol></div>
+      <div class="warn"><h4>⚠ <span data-i18n="@note">注意</span></h4><p data-i18n="note1">图片按文件列表中的顺序排版。超大图片会自动缩放以适应页面。所有处理在浏览器本地完成。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast"></div>
+<script src="../assets/shared.js"></script>
+<script>
+FT.registerI18n({
+  zh: {
+    title: "图片转 PDF", subtitle: "多张图片合并为 PDF", settings: "转换设置",
+    pageSize: "页面大小", fitImage: "跟随图片尺寸", orient: "方向", orientAuto: "自动", orientP: "纵向", orientL: "横向", margin: "页边距 (mm)",
+    f1: "支持批量选择多张图片", f2: "按列表顺序排版，每张一页", f3: "可选页面大小、方向与边距", f4: "完全本地处理，速度快",
+    s1: "扫描件/截图合并为一个 PDF", s2: "把相册图片打包成可打印文件", s3: "制作简单的图册或资料",
+    o1: "选择或拖入图片", o2: "设置页面大小与边距", o3: "点击“开始转换”下载 PDF",
+    note1: "图片按文件列表中的顺序排版。超大图片会自动缩放以适应页面。所有处理在浏览器本地完成。",
+    onlyImg: "请选择图片文件", building: "正在生成 PDF…",
+  },
+  en: {
+    title: "Images to PDF", subtitle: "Merge images into one PDF", settings: "Settings",
+    pageSize: "Page size", fitImage: "Fit to image", orient: "Orientation", orientAuto: "Auto", orientP: "Portrait", orientL: "Landscape", margin: "Margin (mm)",
+    f1: "Batch-select multiple images", f2: "One image per page, in list order", f3: "Choose page size, orientation, margin", f4: "Fully local, fast",
+    s1: "Combine scans/screenshots into one PDF", s2: "Pack album photos into a printable file", s3: "Make a simple photo book",
+    o1: "Choose or drop images", o2: "Set page size and margin", o3: "Click Convert to download the PDF",
+    note1: "Images are laid out in the file-list order. Oversized images are scaled to fit. Everything runs locally in your browser.",
+    onlyImg: "Please choose image files", building: "Building PDF…",
+  },
+});
+
+const { jsPDF } = window.jspdf;
+const dropzone = document.getElementById("dropzone");
+const input = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", multiple: true, hidden: true });
+document.body.appendChild(input);
+const q = FT.createQueue({
+  listEl: document.getElementById("list"), countEl: document.getElementById("cnt"),
+  emptyHTML: emptyState(), onChange: (items) => { document.getElementById("run").disabled = !items.length; },
+});
+function emptyState() {
+  return `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    <p data-i18n="@emptyTitle">${FT.t("@emptyTitle")}</p><p class="sub" data-i18n="@emptySub">${FT.t("@emptySub")}</p></div>`;
+}
+function addFiles(files) {
+  const imgs = files.filter((f) => f.type.startsWith("image/"));
+  if (!imgs.length) return FT.showToast(FT.t("onlyImg"), "error");
+  q.add(imgs);
+}
+FT.setupDropzone({ zone: dropzone, input, onFiles: addFiles });
+document.getElementById("reset").addEventListener("click", () => q.clear());
+document.getElementById("clear").addEventListener("click", () => q.clear());
+document.getElementById("margin").addEventListener("input", (e) => { document.getElementById("marginVal").textContent = e.target.value; });
+document.addEventListener("ft:langchange", () => { if (!q.items.length) q.render(); });
+
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { res(img); };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+const PX2MM = 0.264583; // 96 DPI
+document.getElementById("run").addEventListener("click", async () => {
+  if (!q.items.length) return;
+  FT.showToast(FT.t("building"));
+  const margin = +document.getElementById("margin").value;
+  const pageSize = document.getElementById("pageSize").value;
+  const orientSel = document.getElementById("orient").value;
+  let doc = null;
+  try {
+    for (let i = 0; i < q.items.length; i++) {
+      const img = await loadImg(q.items[i].file);
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const imgWmm = Math.max(iw * PX2MM, 10), imgHmm = Math.max(ih * PX2MM, 10);
+      let format, orient;
+      if (pageSize === "fit") {
+        format = [imgWmm + margin * 2, imgHmm + margin * 2];
+        orient = imgWmm >= imgHmm ? "l" : "p";
+      } else {
+        format = pageSize;
+        orient = orientSel === "auto" ? (iw >= ih ? "l" : "p") : orientSel;
+      }
+      if (i === 0) doc = new jsPDF({ orientation: orient, unit: "mm", format });
+      else doc.addPage(format, orient);
+      const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+      const availW = pw - margin * 2, availH = ph - margin * 2;
+      const ratio = Math.min(availW / imgWmm, availH / imgHmm, 1) || 1;
+      const w = imgWmm * ratio, h = imgHmm * ratio;
+      const x = (pw - w) / 2, y = (ph - h) / 2;
+      const fmt = /png/i.test(q.items[i].file.type) ? "PNG" : "JPEG";
+      doc.addImage(img, fmt, x, y, w, h, undefined, "FAST");
+      q.setProgress(i, Math.round(((i + 1) / q.items.length) * 100));
+    }
+    doc.save("images.pdf");
+    q.items.forEach((_, i) => q.setStatus(i, "done"));
+    FT.showToast(FT.t("@allDone"), "success");
+  } catch (e) { FT.showToast(FT.t("@failed") + ": " + (e.message || e), "error"); }
+});
+</script>
+</body>
+</html>
